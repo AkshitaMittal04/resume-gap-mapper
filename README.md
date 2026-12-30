@@ -2,6 +2,8 @@
 
 [Live demo](https://resume-gap-mapper.vercel.app) · [Continuous integration](https://github.com/AkshitaMittal04/resume-gap-mapper/actions) · [Browser test](scripts/browser-test.mjs)
 
+[![Test and build](https://github.com/AkshitaMittal04/resume-gap-mapper/actions/workflows/check.yml/badge.svg)](https://github.com/AkshitaMittal04/resume-gap-mapper/actions/workflows/check.yml)
+
 Compare a resume to a job posting, inspect the evidence for every detected skill and turn missing requirements into a weekly practice plan.
 
 | Review coverage | Practice the missing skills |
@@ -65,6 +67,16 @@ Open http://localhost:3000. For hot reload, keep the server running and use `npm
 Returns coverage and ordered steps with start and end weeks, estimated hours, assignment and resource link. Accepts 1–40 weekly hours and up to 250 unique skills. Unexpected fields are rejected. Requests are limited to 64 KB and 120 per minute per client IP. The service expects one trusted proxy in production.
 
 ## Verification and deployment
+
+The Vercel GitHub integration deploys pushes to `main` to the [production site](https://resume-gap-mapper.vercel.app). GitHub Actions runs independently. To smoke-test the published app, set `TEST_SITE` to the production URL before running the browser test. The test uses an isolated, temporary browser context.
+
+| Scenario | Expected behavior |
+| --- | --- |
+| Image-only first page and digital second page | OCR recovers Python and React while native extraction retains Docker |
+| Python and Docker present, Kubernetes missing, all required | 67% weighted coverage and one Kubernetes milestone |
+| Docker and Kubernetes both missing | Docker comes first even when classified as preferred |
+| Raw resume submitted to the API | The server rejects the payload with HTTP 400 |
+| Saved report reopened after refresh | Completion state survives without storing original evidence lines |
 
 GitHub Actions runs the Node tests, production build and Chromium regression on pushes and pull requests. Run `npx playwright install chromium` and `node scripts/browser-test.mjs` after building. The test creates an image-only page followed by native PDF text, checks extraction from both pages, verifies coverage and the API payload, and reloads a saved milestone. All test data is synthetic.
 
