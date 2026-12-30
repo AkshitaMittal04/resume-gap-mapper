@@ -37,3 +37,7 @@ test("manual additions are literal", () =>
 test("no requirements", () => assert.deepEqual(analyze("SQL", ""), []));
 test("full coverage leaves no gaps", () =>
   assert.deepEqual(roadmap(analyze("Postgres", "PostgreSQL"), 8), []));
+test("custom skill names never traverse inherited object keys", () => {
+  const skills = analyze("", "", ["constructor", "__proto__"]);
+  assert.equal(roadmap(skills, 4).length, 2);
+});

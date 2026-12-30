@@ -1,0 +1,8 @@
+{
+  "framework": "vite",
+  "functions": {
+    "api/plan.js": { "includeFiles": "src/engine.ts" }
+  },
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist"
+}

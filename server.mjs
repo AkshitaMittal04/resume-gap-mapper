@@ -1,4 +1,5 @@
 import express from "express";
+import { practice } from "./src/practice.mjs";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
@@ -57,9 +58,15 @@ app.post("/api/plan", (req, res) => {
       end,
       effort,
       project:
+        practice.get(name)?.[0] ||
         project ||
         "Create a small demonstration and document two decisions, one limitation and a way to verify the result.",
+      question:
+        practice.get(name)?.[2] ||
+        "What constraint shaped your solution, and how did you verify the outcome?",
+      guide: practice.has(name),
       resource:
+        practice.get(name)?.[1] ||
         "https://www.classcentral.com/search?q=" + encodeURIComponent(name),
     }),
   );

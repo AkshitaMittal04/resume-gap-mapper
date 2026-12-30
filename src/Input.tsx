@@ -32,21 +32,38 @@ export function Input({
     [busy, loading] = useState(false),
     [drag, hover] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
+  const active = useRef<AbortController | null>(null);
+  const [progress, report] = useState("");
+  const [scans, setScans] = useState(0);
   async function upload(file?: File) {
     if (!file || busy) return;
     warn("");
+    const controller = new AbortController();
+    active.current = controller;
+    report("Reading file…");
+    setScans(0);
     loading(true);
     try {
-      setCv(await extract(file));
+      const result = await extract(
+        file,
+        (msg) => {
+          if (!controller.signal.aborted) report(msg);
+        },
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      setCv(result.text);
+      setScans(result.scanned);
       mode(true);
     } catch (e) {
+      if (controller.signal.aborted) return;
       warn(
         e instanceof Error && e.constructor === Error
           ? e.message
           : "Cannot read this file. Try pasting plain text.",
       );
     } finally {
-      loading(false);
+      if (active.current === controller) loading(false);
     }
   }
   return (
@@ -152,13 +169,37 @@ export function Input({
                 />
               </svg>
               <strong>
-                {busy ? "Reading file…" : "Drop your resume here"}
+                <span role="status">
+                  {busy ? progress : "Drop your resume here"}
+                </span>
               </strong>
-              <span>
-                or <u>browse files</u>
-              </span>
+              {!busy && (
+                <span>
+                  or <u>browse files</u>
+                </span>
+              )}
               <small>PDF, DOCX or TXT · Up to 5 MB</small>
+              <small>English scans supported · On-device OCR</small>
             </button>
+          )}
+          {busy && (
+            <button
+              className="link"
+              onClick={() => {
+                active.current?.abort();
+                active.current = null;
+                loading(false);
+              }}
+            >
+              Cancel reading
+            </button>
+          )}
+          {paste && scans > 0 && (
+            <p className="scan" role="status">
+              OCR recovered text from {scans} scanned{" "}
+              {scans === 1 ? "page" : "pages"}. Check the spelling of skills
+              before analyzing.
+            </p>
           )}
         </section>
         <section>
@@ -206,6 +247,7 @@ export function Input({
           className="link"
           onClick={() => {
             if (cv || jd) {
+              setScans(0);
               setCv("");
               setJd("");
               mode(false);

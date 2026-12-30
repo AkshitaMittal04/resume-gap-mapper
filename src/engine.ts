@@ -160,7 +160,9 @@ export function roadmap(skills: Skill[], budget: number) {
     ordered: Skill[] = [];
   function add(x: Skill) {
     if (ordered.includes(x)) return;
-    for (const n of prerequisites[x.name] || []) {
+    for (const n of Object.hasOwn(prerequisites, x.name)
+      ? prerequisites[x.name]
+      : []) {
       const dep = gaps.find((g) => g.name === n);
       if (dep) add(dep);
     }

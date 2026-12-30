@@ -24,4 +24,13 @@ test("plan API", async (t) => {
   const result = await (await post({ hours: 4, skills })).json();
   assert.equal(result.steps[0].end, 2);
   assert.equal(result.coverage, 0);
+  assert.equal(result.steps[0].guide, true);
+  assert.match(result.steps[0].resource, /docs.python.org/);
+  const custom = await (
+    await post({
+      hours: 4,
+      skills: [{ name: "constructor", weight: 1, matched: false }],
+    })
+  ).json();
+  assert.equal(custom.steps[0].effort, 4);
 });

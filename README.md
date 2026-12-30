@@ -1,8 +1,12 @@
 # Resume Gap Mapper
 
+[Live demo](https://resume-gap-mapper.vercel.app) · [Continuous integration](https://github.com/AkshitaMittal04/resume-gap-mapper/actions) · [Browser test](scripts/browser-test.mjs)
+
 Compare a resume to a job posting, inspect the evidence for every detected skill and turn missing requirements into a weekly practice plan.
 
-![Resume Gap Mapper analyzer](docs/analyzer.png)
+| Review coverage | Practice the missing skills |
+| --- | --- |
+| ![Skill coverage and evidence](docs/report.png) | ![Weekly plan and interview question](docs/roadmap.png) |
 
 ## Try the example
 
@@ -10,9 +14,25 @@ Choose **Try an example → Analyze skill gaps**. The sample frontend engineer h
 
 ## How it works
 
+```mermaid
+flowchart LR
+  A[PDF / DOCX / TXT] --> B[Browser parser]
+  B -->|Sparse PDF page| C[Local OCR worker]
+  C --> D[Editable text]
+  B --> D
+  D --> E[Skill matcher]
+  J[Job description] --> E
+  E --> F[Report and evidence]
+  F -->|Skill names, priority, match flag, weekly hours| G[Express planning API]
+  G --> H[Weekly roadmap]
+  H -->|Optional save| I[Browser storage]
+```
+
+PDF.js extracts native text first. Pages with fewer than 25 letters or digits are rendered one at a time with a maximum edge of 2,600 pixels. The app loads a same-origin Tesseract.js worker and English model on demand, then keeps the longer result for each page. This handles mixed documents without making every digital resume pay the OCR download cost.
+
 1. React reads TXT, PDF (PDF.js) or DOCX (fflate and DOMParser) in the browser. Files are limited to 5 MB, PDFs to 25 pages and extracted text to 50,000 characters.
 2. The TypeScript engine recognizes 172 canonical skills across seven tracks. Unicode-aware boundaries, aliases and section hints produce editable matches. Required skills carry two points, preferred skills one. A match on SQL alone against required SQL and preferred Python yields 2 / 3, rounded to 67%.
-3. Express validates a reduced payload with Zod. The planner traverses known prerequisite edges before scheduling each missing skill, placing required gaps first where dependencies permit. It allocates eight hours per required gap and four per preferred gap. Each milestone includes a track assignment and course search.
+3. Express validates a reduced payload with Zod. The planner traverses known prerequisite edges before scheduling each missing skill, placing required gaps first where dependencies permit. It allocates eight hours per required gap and four per preferred gap. Twelve skills have tailored project briefs, guides and interview questions. Other skills use track assignments and a course search.
 4. Saving stores the editable report title (initially the first line of the posting), classifications, schedule and completion state in localStorage. Original documents and evidence lines are excluded. Saved data is accessible to anyone using that browser profile. Delete reports from Saved reports.
 
 ## Run locally
@@ -46,8 +66,10 @@ Returns coverage and ordered steps with start and end weeks, estimated hours, as
 
 ## Verification and deployment
 
-GitHub Actions runs the Node test suite and production build on pushes and pull requests. The tests cover boundaries, aliases, weighting, prerequisite order, request validation and empty results. Deploy as a Render Node web service with `npm ci && npm test && npm run build`, start with `npm start` and use `/healthz` for health checks.
+GitHub Actions runs the Node tests, production build and Chromium regression on pushes and pull requests. Run `npx playwright install chromium` and `node scripts/browser-test.mjs` after building. The test creates an image-only page followed by native PDF text, checks extraction from both pages, verifies coverage and the API payload, and reloads a saved milestone. All test data is synthetic.
+
+Vercel builds the Vite frontend and exposes Express through `api/plan.js`. The build copies OCR assets from locked npm packages. The function configuration includes the shared TypeScript engine. For a separate Node deployment, run `npm start` after building and check `/healthz`.
 
 ## Scope
 
-This is an explainable keyword comparison. It cannot verify proficiency, infer years of experience or reliably interpret negation. Review ambiguous matches and add unrecognized requirements manually. Scanned PDFs need text extraction elsewhere. The roadmap estimates practice time, not time to mastery. Reports stay on one browser and clearing site data removes them.
+Keyword coverage cannot verify proficiency, infer years of experience or reliably interpret negation. Review ambiguous matches and add unrecognized requirements manually. OCR targets upright English scans and can misread low-resolution text or complex layouts. Review extracted text before scoring. Practice hours are estimates. Clearing browser storage removes saved reports.

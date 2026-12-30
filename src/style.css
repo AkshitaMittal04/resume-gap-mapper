@@ -476,3 +476,34 @@ section > small + h2 {
 .hero {
   margin-top: 14px;
 }
+.scan,
+.interview {
+  font-size: 14px;
+  padding: 14px;
+  background: #eef9f4;
+  color: #156456;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.interview p {
+  margin: 5px 0 0;
+}
+.track {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) 2fr 54px;
+  align-items: center;
+  gap: 12px;
+  margin: 17px 0;
+  font-size: 14px;
+}
+.track progress {
+  margin: 0;
+  height: 13px;
+}
+.track span {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.drop strong span {
+  color: #162f34;
+}

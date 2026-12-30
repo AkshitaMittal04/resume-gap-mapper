@@ -27,6 +27,8 @@ type Step = {
   end: number;
   effort: number;
   project: string;
+  question?: string;
+  guide?: boolean;
   resource: string;
 };
 type Report = {
@@ -274,7 +276,9 @@ function App() {
                           gaps.length +
                           " missing · " +
                           gaps.filter((x) => x.weight === 2).length +
-                          " required gaps"
+                          (gaps.filter((x) => x.weight === 2).length === 1
+                            ? " required gap"
+                            : " required gaps")
                         : "No skills detected. Add requirements below."}
                     </p>
                   </div>
@@ -286,6 +290,34 @@ function App() {
                     {busy ? "Planning…" : "Build roadmap"} <ArrowRight />
                   </button>
                 </section>
+                {skills.length > 0 && (
+                  <section className="breakdown">
+                    <h2>Coverage by skill area</h2>
+                    {Array.from(new Set(skills.map((s) => s.track))).map(
+                      (track) => {
+                        const items = skills.filter((s) => s.track === track);
+                        const matches = items.filter((s) => s.matched).length;
+                        return (
+                          <div key={track} className="track">
+                            <b>{track}</b>
+                            <progress
+                              aria-label={track}
+                              value={matches}
+                              max={items.length}
+                            />
+                            <span>
+                              {matches} / {items.length}
+                            </span>
+                          </div>
+                        );
+                      },
+                    )}
+                    <small>
+                      Each bar counts matched skills. The overall score also
+                      considers importance.
+                    </small>
+                  </section>
+                )}
                 <p>
                   Required skills count twice. Review the evidence and adjust
                   any incorrect matches. This score measures keyword coverage,
@@ -450,9 +482,16 @@ function App() {
                       {s.name} for this assignment.
                     </p>
                     <p>{s.project}</p>
+                    {s.question && (
+                      <div className="interview">
+                        <b>Interview practice</b>
+                        <p>{s.question}</p>
+                      </div>
+                    )}
                     <div className="row">
                       <a href={s.resource} target="_blank" rel="noreferrer">
-                        <BookOpen /> Find courses <ExternalLink />
+                        <BookOpen /> {s.guide ? "Study guide" : "Find courses"}{" "}
+                        <ExternalLink />
                       </a>
                       <label>
                         <input
