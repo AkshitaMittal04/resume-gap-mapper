@@ -12,12 +12,21 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         "worker-src": ["'self'", "blob:"],
+        "connect-src": ["'self'", "https://api.github.com"],
         "script-src": ["'self'", "'wasm-unsafe-eval'"],
       },
     },
   }),
 );
 app.get("/healthz", (_, res) => res.json({ status: "ok" }));
+app.all(
+  ["/api/account", "/api/auth/callback/:provider"],
+  express.json({ limit: "400kb" }),
+  async (req, res) => {
+    const { default: account } = await import("./api/account.js");
+    return account(req, res);
+  },
+);
 app.use(
   "/api",
   rateLimit({ limit: 120, windowMs: 60000 }),
@@ -32,6 +41,7 @@ const input = z
           .object({
             name: z.string().trim().min(1).max(60),
             matched: z.boolean(),
+            level: z.number().int().min(0).max(2).optional(),
             weight: z.union([z.literal(1), z.literal(2)]),
           })
           .strict(),

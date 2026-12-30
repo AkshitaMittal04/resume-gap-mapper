@@ -16,6 +16,12 @@ import {
   ChartNoAxesColumn,
 } from "lucide-react";
 import { Input } from "./Input";
+import { Signals } from "./Evidence";
+import { Compare } from "./Compare";
+import { Practice, type Levels } from "./Practice.tsx";
+import { Cloud } from "./Cloud";
+import type { Role } from "./insights";
+import "./workspace.css";
 import { analyze, score, type Skill } from "./engine";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
@@ -31,7 +37,9 @@ type Step = {
   guide?: boolean;
   resource: string;
 };
-type Report = {
+export type Report = {
+  roles?: Role[];
+  levels?: Levels;
   id: string;
   title: string;
   skills: Skill[];
@@ -58,7 +66,10 @@ function read(): Report[] {
 function App() {
   const [cv, setCv] = useState(""),
     [jd, setJd] = useState(""),
-    [page, show] = useState("input"),
+    [page, show] = useState(
+      location.search.includes("dashboard=1") ? "saved" : "input",
+    ),
+    [activeId, activate] = useState(""),
     [history, list] = useState(read);
   const [r, set] = useState(initial),
     [message, notify] = useState(""),
@@ -109,6 +120,9 @@ function App() {
         report: "Skill report",
         plan: "Roadmap",
         saved: "Saved reports",
+        compare: "Role comparison",
+        practice: "Practice",
+        signals: "Evidence review",
       }[page] || "Analyze");
   }, [page]);
   async function plan(budget = hours) {
@@ -125,6 +139,7 @@ function App() {
             name,
             matched,
             weight,
+            level: r.levels?.[name],
           })),
         }),
         signal: AbortSignal.timeout(20000),
@@ -169,9 +184,11 @@ function App() {
           <Input
             {...{ cv, jd, setCv, setJd }}
             run={() => {
+              const id = crypto.randomUUID();
+              activate(id);
               set({
                 ...initial,
-                id: crypto.randomUUID(),
+                id,
                 title: jd.trim().split("\n")[0].slice(0, 55),
                 skills: analyze(cv, jd),
               });
@@ -184,6 +201,37 @@ function App() {
               <ArrowLeft /> Analyzer
             </button>
             <h1>Saved reports</h1>
+            <div className="stats">
+              <div>
+                <strong>{history.length}</strong>Local reports
+              </div>
+              <div>
+                <strong>
+                  {history.length
+                    ? Math.round(
+                        history.reduce((n, x) => n + score(x.skills), 0) /
+                          history.length,
+                      ) + "%"
+                    : "—"}
+                </strong>
+                Mean coverage
+              </div>
+              <div>
+                <strong>
+                  {history.reduce((n, x) => n + x.done.length, 0)}
+                </strong>
+                Completed milestones
+              </div>
+            </div>
+            <Cloud
+              current={r}
+              open={(x) => {
+                activate("");
+                set(x);
+                go("report");
+              }}
+            />
+            <h2>On this device</h2>
             <p>
               Saved in this browser only. Original documents and evidence
               excerpts are excluded.
@@ -203,6 +251,7 @@ function App() {
                   className="title"
                   onClick={() => {
                     set(x);
+                    activate("");
                     go("report");
                   }}
                 >
@@ -230,6 +279,7 @@ function App() {
               <button onClick={() => print()}>
                 <Printer /> Print / PDF
               </button>
+              <button onClick={() => go("saved")}>Cloud sync</button>
               <button
                 className="link"
                 disabled={saved}
@@ -255,6 +305,24 @@ function App() {
                 <ChartNoAxesColumn /> Skill report
               </button>
               <button
+                className={page === "signals" ? "selected" : ""}
+                onClick={() => go("signals")}
+              >
+                Evidence lab
+              </button>
+              <button
+                className={page === "compare" ? "selected" : ""}
+                onClick={() => go("compare")}
+              >
+                Compare roles
+              </button>
+              <button
+                className={page === "practice" ? "selected" : ""}
+                onClick={() => go("practice")}
+              >
+                Skill tree & practice
+              </button>
+              <button
                 className={page === "plan" ? "selected" : ""}
                 disabled={!skills.length || busy}
                 onClick={() => (steps.length ? go("plan") : plan())}
@@ -262,7 +330,37 @@ function App() {
                 <Map /> Learning roadmap
               </button>
             </div>
-            {page === "report" ? (
+            {page === "signals" ? (
+              <Signals
+                cv={activeId === r.id ? cv : ""}
+                skills={skills}
+                confirm={(name, source) =>
+                  edit(
+                    skills.map((s) =>
+                      s.name === name
+                        ? { ...s, matched: true, evidence: source }
+                        : s,
+                    ),
+                  )
+                }
+              />
+            ) : page === "compare" ? (
+              <Compare
+                title={r.title}
+                skills={skills}
+                cv={activeId === r.id ? cv : ""}
+                roles={r.roles || []}
+                save={(roles) => update({ roles })}
+              />
+            ) : page === "practice" ? (
+              <Practice
+                skills={skills}
+                levels={r.levels || {}}
+                onLevel={(name, value) =>
+                  update({ levels: { ...r.levels, [name]: value }, steps: [] })
+                }
+              />
+            ) : page === "report" ? (
               <>
                 <section className="summary">
                   <strong>{skills.length ? score(skills) + "%" : "—"}</strong>
@@ -535,13 +633,14 @@ function App() {
         </p>
         <h3>3. Plan your practice</h3>
         <p>
-          Only skill names, match status, importance and weekly hours go to the
-          planning API. It schedules four or eight practice hours per gap and
-          puts known prerequisites first. These are starting estimates.
+          The planner receives skill names, match status, priority, quiz levels
+          and weekly hours. It orders prerequisites first and adjusts practice
+          time using your assessment.
         </p>
         <p>
           Save a report to keep progress on this device. Anyone using this
-          browser profile can access saved reports.
+          browser profile can access saved reports. Cloud sync is optional. Open
+          Saved reports to sign in and sync a snapshot.
         </p>
       </dialog>
     </>

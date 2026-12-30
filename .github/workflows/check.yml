@@ -16,3 +16,4 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: node scripts/browser-test.mjs
+      - run: node scripts/features-test.mjs

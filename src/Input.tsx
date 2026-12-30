@@ -273,6 +273,13 @@ export function Input({
       <p className="privacy">
         <ShieldCheck /> Your documents stay in this browser.
       </p>
+      <div className="features">
+        <b>After analysis</b>
+        <span>Review AI suggestions</span>
+        <span>Inspect GitHub projects</span>
+        <span>Compare 20 roles</span>
+        <span>Practice interviews</span>
+      </div>
     </>
   );
 }

@@ -113,7 +113,21 @@ export function analyze(resume: string, job: string, extra: string[] = []) {
         expressions.some((p) => p.test(line));
       const request = jd.filter(matches).sort((a, b) => b.weight - a.weight)[0];
       if (!request && skill.track !== "Custom") return [];
-      const evidence = cv.find(matches)?.line || "";
+      const evidence =
+        cv.find(({ line }) =>
+          expressions.some((p) => {
+            const hit = p.exec(line);
+            if (!hit) return false;
+            const before =
+              line
+                .slice(0, hit.index)
+                .split(/[,;]|\bbut\b/i)
+                .pop() || "";
+            return !/\b(?:no (?:prior )?(?:experience|knowledge|exposure)(?: (?:in|with|of))?|never (?:worked with|used)|unfamiliar with|(?:interested in|planning to|want to) (?:learn|learning)|currently learning|without)\s*$/i.test(
+              before,
+            );
+          }),
+        )?.line || "";
       return [
         {
           ...skill,
@@ -127,7 +141,7 @@ export function analyze(resume: string, job: string, extra: string[] = []) {
     .sort((a, b) => b.weight - a.weight);
 }
 export type Skill = ReturnType<typeof analyze>[number];
-export function score(skills: Skill[]) {
+export function score(skills: Pick<Skill, "weight" | "matched">[]) {
   const total = skills.reduce((s, x) => s + x.weight, 0);
   return total
     ? Math.round(
@@ -136,7 +150,19 @@ export function score(skills: Skill[]) {
       )
     : 0;
 }
-const prerequisites: Record<string, string[]> = {
+export const prerequisites: Record<string, string[]> = {
+  "Node.js": ["JavaScript"],
+  Express: ["Node.js"],
+  NestJS: ["Node.js", "TypeScript"],
+  Spring: ["Java"],
+  "Tailwind CSS": ["CSS"],
+  "Scikit-learn": ["Python", "Machine learning"],
+  TensorFlow: ["Python", "Machine learning"],
+  SQLite: ["SQL"],
+  Jest: ["JavaScript"],
+  JUnit: ["Java"],
+  Pytest: ["Python"],
+  FastAPI: ["Python"],
   "React Native": ["React"],
   "Next.js": ["React"],
   React: ["JavaScript"],
@@ -146,7 +172,6 @@ const prerequisites: Record<string, string[]> = {
   "GitHub Actions": ["Git"],
   Django: ["Python"],
   Flask: ["Python"],
-  FastAPI: ["Python"],
   Pandas: ["Python"],
   NumPy: ["Python"],
   "Deep learning": ["Machine learning"],
@@ -155,10 +180,13 @@ const prerequisites: Record<string, string[]> = {
   MySQL: ["SQL"],
   RAG: ["LLMs"],
 };
-export function roadmap(skills: Skill[], budget: number) {
+export function roadmap(
+  skills: (Skill & { level?: number })[],
+  budget: number,
+) {
   const gaps = skills.filter((x) => !x.matched),
-    ordered: Skill[] = [];
-  function add(x: Skill) {
+    ordered: (Skill & { level?: number })[] = [];
+  function add(x: Skill & { level?: number }) {
     if (ordered.includes(x)) return;
     for (const n of Object.hasOwn(prerequisites, x.name)
       ? prerequisites[x.name]
@@ -172,7 +200,9 @@ export function roadmap(skills: Skill[], budget: number) {
   let hours = 0;
   return ordered.map((x) => {
     const start = Math.floor(hours / budget) + 1;
-    const effort = x.weight === 2 ? 8 : 4;
+    const effort =
+      (x.weight === 2 ? 8 : 4) *
+      (x.level === 2 ? 0.5 : x.level === 0 ? 1.5 : 1);
     hours += effort;
     return { ...x, start, end: Math.ceil(hours / budget), effort };
   });

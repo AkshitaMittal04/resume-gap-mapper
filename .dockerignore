@@ -1,0 +1,9 @@
+.env*
+.vercel
+.git
+dist
+node_modules
+docs
+public/ocr
+public/models
+*.log

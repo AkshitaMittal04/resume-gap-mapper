@@ -4,7 +4,35 @@
 
 [![Test and build](https://github.com/AkshitaMittal04/resume-gap-mapper/actions/workflows/check.yml/badge.svg)](https://github.com/AkshitaMittal04/resume-gap-mapper/actions/workflows/check.yml)
 
-Compare a resume to a job posting, inspect the evidence for every detected skill and turn missing requirements into a weekly practice plan.
+Compare a resume with up to 20 jobs, investigate missing evidence and choose which skills to practice first. The browser handles OCR, semantic inference and repository inspection. Express builds schedules and Better Auth protects optional PostgreSQL snapshots.
+
+![Multi-role skill coverage simulator](docs/comparison.png)
+
+## Demo in 90 seconds
+
+1. Choose **Try an example** and **Analyze skill gaps**. Expand a skill to inspect its source.
+2. In **Evidence lab**, run MiniLM and inspect `AkshitaMittal04/resume-gap-mapper`. Follow a source link. Only confirm experience you can explain. Edit a bullet using a measured outcome.
+3. In **Compare roles**, add two job descriptions or upload job files. Run **Optimize choices**. Toggle a skill to compare projected coverage against the original.
+4. In **Skill tree & practice**, choose TypeScript, answer both questions and rehearse a technical explanation. Rebuild the learning roadmap and change weekly availability.
+5. Under **Saved reports**, save progress locally or create an account and sync the current snapshot. Guest use requires no account.
+
+## Technical decisions
+
+- **Matching.** The 172-skill alias catalog supplies deterministic matches. The optional [quantized MiniLM model](https://huggingface.co/Xenova/all-MiniLM-L6-v2) runs in the browser via Transformers.js and ONNX Runtime. It mean-pools normalized embeddings, compares up to 48 passages of 240 characters each and surfaces cosine scores of at least 0.32. Related tools and semantic hints require confirmation. The model download is about 23 MB plus the runtime.
+- **GitHub.** The browser requests one selected public repository tree and samples up to three manifests and three JS/TS files. Babel parses import declarations without executing code. Links point to the inspected commit. The user may encounter GitHub's public API rate limit. No private repository access is requested.
+- **Optimization.** A greedy algorithm chooses the largest incremental increase in summed normalized coverage, capping each role at 90%. It stops at the skill budget or zero marginal gain. It is a heuristic, with no claim of globally optimal results. The projection is independent of actual matches.
+- **Practice.** The interactive prerequisite tree and scheduler use the same graph. Two-question checks adjust next-plan hours by 1.5×, 1× or 0.5×. When a skill-specific quiz is unavailable, the UI labels a broader track check. Semantic interview feedback suggests follow-ups based on topic coverage, without grading factual correctness.
+
+## Evaluation
+
+Run `npm run evaluate` after building. [The full 24-pair dataset and results](docs/evaluation.json) include ambiguous language and hard negatives. Labels indicate whether a phrase deserves skill review. These synthetic development examples are small and were used during tuning. They are not a held-out hiring benchmark.
+
+| Candidate retrieval | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: |
+| Alias rules with limited negation handling | 100% | 33.3% | 0.50 |
+| Rules plus MiniLM review candidates | 85.7% | 100% | 0.923 |
+
+The semantic pass recovered eight additional positives and suggested two false positives. Users must confirm suggestions. The timing data measures batches of 24 rule-based comparisons only, excluding model inference, OCR and networking.
 
 | Review coverage | Practice the missing skills |
 | --- | --- |
@@ -28,6 +56,9 @@ flowchart LR
   F -->|Skill names, priority, match flag, weekly hours| G[Express planning API]
   G --> H[Weekly roadmap]
   H -->|Optional save| I[Browser storage]
+  F --> K[MiniLM and GitHub evidence]
+  F --> L[Multi-role simulator]
+  F -->|Explicit sync| M[Better Auth and Neon PostgreSQL]
 ```
 
 PDF.js extracts native text first. Pages with fewer than 25 letters or digits are rendered one at a time with a maximum edge of 2,600 pixels. The app loads a same-origin Tesseract.js worker and English model on demand, then keeps the longer result for each page. This handles mixed documents without making every digital resume pay the OCR download cost.
@@ -39,7 +70,7 @@ PDF.js extracts native text first. Pages with fewer than 25 letters or digits ar
 
 ## Run locally
 
-Use Node.js 24.12+ and npm. No API keys or database required.
+Use Node.js 24.12+ and npm. Guest mode requires no API keys or database. Building downloads checksum-pinned model artifacts. A Dockerfile is also provided for the Node deployment.
 
 ```sh
 npm ci
@@ -49,6 +80,14 @@ npm start
 ```
 
 Open http://localhost:3000. For hot reload, keep the server running and use `npm run dev` in a second terminal. Vite proxies API requests to port 3000.
+
+### Optional cloud setup
+
+Set server-only `DATABASE_URL` (PostgreSQL), `BETTER_AUTH_SECRET` (a random secret) and `APP_ORIGIN` (the exact public origin). Run `npm run migrate` on the intended database before enabling sign-in. The default origin is localhost:3000 locally and the production domain on Vercel. Use a separate origin and database for a fork. Never commit environment files.
+
+Email and password accounts use session cookies. Optional social login requires provider applications with `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, and `GITHUB_CLIENT_SECRET` as applicable. Register callbacks at `/api/auth/callback/google` or `/api/auth/callback/github` under the configured origin. OAuth buttons only appear when the corresponding keys exist. Email verification and password recovery are not configured.
+
+Cloud snapshots contain titles, skill names, weights, match flags, role comparisons, assessment levels, weekly hours and progress. Review titles before syncing because they default to the first line of a posting. Only the most recent 30 snapshots are displayed. Changes require a new explicit sync. Queries are scoped to the authenticated session. Run `node scripts/cloud-test.mjs` against a configured test environment for a two-account isolation check. It creates and removes synthetic accounts.
 
 ## HTTP API
 

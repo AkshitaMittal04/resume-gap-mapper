@@ -1,0 +1,75 @@
+import { chromium } from "playwright";
+import { app } from "../server.mjs";
+import assert from "node:assert/strict";
+const server = app.listen(0, "127.0.0.1");
+const browser = await chromium.launch({
+  channel: process.env.BROWSER_CHANNEL || undefined,
+});
+try {
+  const p = await browser.newPage();
+  p.setDefaultTimeout(15000);
+  p.on("pageerror", (e) => console.error(e.message));
+  p.on("console", (m) => {
+    if (m.type() === "error") console.error(m.text().slice(0, 280));
+  });
+  p.on("response", (r) => {
+    if (r.status() >= 400)
+      console.log("HTTP", r.status(), new URL(r.url()).pathname);
+  });
+  const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  await p.goto(
+    process.env.TEST_SITE || "http://127.0.0.1:" + server.address().port,
+  );
+  await click("Try an example");
+  await click("Analyze skill gaps");
+  await click("Compare roles");
+  await p
+    .getByLabel("Additional job descriptions")
+    .fill(
+      "Cloud developer\nDocker, TypeScript, SQL\n---\nData analyst\nSQL, Python",
+    );
+  await click("+ Add to comparison");
+  await click("Optimize choices");
+  await p.getByText(/Selected ·/).waitFor();
+  if (process.env.SCREENSHOTS)
+    await p.screenshot({ path: "docs/comparison.png", fullPage: true });
+  await click("Skill tree & practice");
+  await p.locator("fieldset").first().getByRole("radio").first().check();
+  await p.locator("fieldset").last().getByRole("radio").first().check();
+  await p.getByText(/\/2 ·/).waitFor();
+  await click("Evidence lab");
+  await click("Find semantic matches");
+  await p
+    .getByText(/Compared up to|Model unavailable/)
+    .waitFor({ timeout: 90000 });
+  console.log(await p.getByRole("status").first().innerText());
+  assert.ok(await p.getByText(/Compared up to/).count());
+  if (process.env.CHECK_REPO) {
+    await p
+      .getByLabel("GitHub repository")
+      .fill("AkshitaMittal04/resume-gap-mapper");
+    await click("Inspect repository");
+    await p.getByText(/manifests/).waitFor({ timeout: 45000 });
+  }
+  await p.setViewportSize({ width: 375, height: 812 });
+  for (const tab of [
+    "Skill report",
+    "Skill tree & practice",
+    "Compare roles",
+    "Evidence lab",
+  ]) {
+    await click(tab);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+      tab,
+    );
+  }
+  console.log(
+    "PASS: comparison, graph, assessment, semantic inference, mobile layouts",
+  );
+} finally {
+  await browser.close();
+  server.close();
+}

@@ -1,5 +1,11 @@
 {
   "framework": "vite",
+  "rewrites": [
+    {
+      "source": "/api/auth/callback/:provider",
+      "destination": "/api/account?provider=:provider"
+    }
+  ],
   "functions": {
     "api/plan.js": { "includeFiles": "src/engine.ts" }
   },

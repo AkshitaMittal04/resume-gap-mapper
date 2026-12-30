@@ -1,0 +1,218 @@
+{
+  "summary": {
+    "exact": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 8,
+      "precision": 1,
+      "recall": 0.3333333333333333,
+      "f1": 0.5
+    },
+    "review": {
+      "tp": 12,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.8571428571428571,
+      "recall": 1,
+      "f1": 0.9230769230769231
+    },
+    "batch24Ms": {
+      "p50": 5.36669999999981,
+      "p95": 8.700599999999895
+    }
+  },
+  "rows": [
+    {
+      "name": "SQL",
+      "text": "Wrote SQL views to track purchases",
+      "label": 1,
+      "exact": true,
+      "cosine": 0.3099,
+      "review": true
+    },
+    {
+      "name": "Docker",
+      "text": "Shipped Docker containers for our API",
+      "label": 1,
+      "exact": true,
+      "cosine": 0.5681,
+      "review": true
+    },
+    {
+      "name": "Python",
+      "text": "Python developer for a retail team",
+      "label": 1,
+      "exact": true,
+      "cosine": 0.4093,
+      "review": true
+    },
+    {
+      "name": "React",
+      "text": "Built an internal tool with ReactJS",
+      "label": 1,
+      "exact": true,
+      "cosine": 0.508,
+      "review": true
+    },
+    {
+      "name": "Java",
+      "text": "Ran JVM workloads with Spring Boot",
+      "label": 1,
+      "exact": false,
+      "cosine": 0.7408,
+      "review": true
+    },
+    {
+      "name": "SQL",
+      "text": "Joined relational tables to summarize orders",
+      "label": 1,
+      "exact": false,
+      "cosine": 0.5992,
+      "review": true
+    },
+    {
+      "name": "Leadership",
+      "text": "Mentored junior engineers and managed a team",
+      "label": 1,
+      "exact": false,
+      "cosine": 0.7993,
+      "review": true
+    },
+    {
+      "name": "Communication",
+      "text": "Presented quarterly results to nontechnical teams",
+      "label": 1,
+      "exact": false,
+      "cosine": 0.4279,
+      "review": true
+    },
+    {
+      "name": "Data visualization",
+      "text": "Designed charts and interactive dashboards",
+      "label": 1,
+      "exact": false,
+      "cosine": 0.8536,
+      "review": true
+    },
+    {
+      "name": "Machine learning",
+      "text": "Trained a predictive classifier on labeled data",
+      "label": 1,
+      "exact": false,
+      "cosine": 0.6278,
+      "review": true
+    },
+    {
+      "name": "CI/CD",
+      "text": "Automated build and deployment pipelines",
+      "label": 1,
+      "exact": false,
+      "cosine": 0.8108,
+      "review": true
+    },
+    {
+      "name": "REST APIs",
+      "text": "Published JSON endpoints supporting GET and POST",
+      "label": 1,
+      "exact": false,
+      "cosine": 0.7307,
+      "review": true
+    },
+    {
+      "name": "Python",
+      "text": "Handled support tickets and account reviews",
+      "label": 0,
+      "exact": false,
+      "cosine": -0.0132,
+      "review": false
+    },
+    {
+      "name": "SQL",
+      "text": "Used NoSQL document stores exclusively",
+      "label": 0,
+      "exact": false,
+      "cosine": 0.2062,
+      "review": false
+    },
+    {
+      "name": "Java",
+      "text": "Developed JavaScript components",
+      "label": 0,
+      "exact": false,
+      "cosine": 0.1376,
+      "review": false
+    },
+    {
+      "name": "Docker",
+      "text": "Coordinated a marketing campaign",
+      "label": 0,
+      "exact": false,
+      "cosine": 0.0315,
+      "review": false
+    },
+    {
+      "name": "React",
+      "text": "Maintained an inventory database",
+      "label": 0,
+      "exact": false,
+      "cosine": 0.0302,
+      "review": false
+    },
+    {
+      "name": "Leadership",
+      "text": "Wrote a personal blog",
+      "label": 0,
+      "exact": false,
+      "cosine": 0.0674,
+      "review": false
+    },
+    {
+      "name": "Data visualization",
+      "text": "Reconciled invoices in a spreadsheet",
+      "label": 0,
+      "exact": false,
+      "cosine": 0.1742,
+      "review": false
+    },
+    {
+      "name": "Communication",
+      "text": "Monitored packet drops in a network",
+      "label": 0,
+      "exact": false,
+      "cosine": 0.1111,
+      "review": false
+    },
+    {
+      "name": "CI/CD",
+      "text": "Manually copied releases onto the server",
+      "label": 0,
+      "exact": false,
+      "cosine": 0.2822,
+      "review": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "Designed training for customer support teams",
+      "label": 0,
+      "exact": false,
+      "cosine": 0.2205,
+      "review": false
+    },
+    {
+      "name": "Docker",
+      "text": "No experience with Docker",
+      "label": 0,
+      "exact": false,
+      "cosine": 0.5394,
+      "review": true
+    },
+    {
+      "name": "SQL",
+      "text": "Interested in learning SQL next year",
+      "label": 0,
+      "exact": false,
+      "cosine": 0.3794,
+      "review": true
+    }
+  ]
+}
