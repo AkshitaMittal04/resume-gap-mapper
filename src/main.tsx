@@ -1,0 +1,511 @@
+import React, { useState, useEffect, useRef } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  BookOpen,
+  History,
+  CircleHelp,
+  ArrowLeft,
+  Printer,
+  Check,
+  Trash2,
+  ArrowRight,
+  Map,
+  Bookmark,
+  ExternalLink,
+  X,
+  ChartNoAxesColumn,
+} from "lucide-react";
+import { Input } from "./Input";
+import { analyze, score, type Skill } from "./engine";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
+import "./style.css";
+
+type Step = {
+  name: string;
+  start: number;
+  end: number;
+  effort: number;
+  project: string;
+  resource: string;
+};
+type Report = {
+  id: string;
+  title: string;
+  skills: Skill[];
+  hours: number;
+  done: string[];
+  steps: Step[];
+};
+const initial: Report = {
+  id: "",
+  title: "",
+  skills: [],
+  hours: 6,
+  done: [],
+  steps: [],
+};
+const key = "rgm-reports-v1";
+function read(): Report[] {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "[]");
+  } catch {
+    return [];
+  }
+}
+function App() {
+  const [cv, setCv] = useState(""),
+    [jd, setJd] = useState(""),
+    [page, show] = useState("input"),
+    [history, list] = useState(read);
+  const [r, set] = useState(initial),
+    [message, notify] = useState(""),
+    [extra, type] = useState(""),
+    [filter, choose] = useState("All"),
+    [busy, wait] = useState(false);
+  const help = useRef<HTMLDialogElement>(null);
+  const { skills, hours, steps, done } = r;
+  const gaps = skills.filter((x) => !x.matched);
+  const saved = history.some((x) => x.id === r.id);
+  function persist(next: Report[]) {
+    try {
+      localStorage.setItem(
+        key,
+        JSON.stringify(
+          next.map((x) => ({
+            ...x,
+            skills: x.skills.map((y) => ({ ...y, evidence: "", request: "" })),
+          })),
+        ),
+      );
+      list(next);
+      return true;
+    } catch {
+      notify(
+        "Browser storage is unavailable or full. Print a copy to keep your work.",
+      );
+      return false;
+    }
+  }
+  function update(changes: Partial<Report>, save = saved) {
+    const next = { ...r, ...changes };
+    set(next);
+    if (save) persist([next, ...history.filter((x) => x.id !== r.id)]);
+  }
+  function go(p: string) {
+    show(p);
+    notify("");
+    choose("All");
+    type("");
+    window.scrollTo(0, 0);
+  }
+  useEffect(() => {
+    document.title =
+      "Resume Gap Mapper · " +
+      ({
+        input: "Analyze",
+        report: "Skill report",
+        plan: "Roadmap",
+        saved: "Saved reports",
+      }[page] || "Analyze");
+  }, [page]);
+  async function plan(budget = hours) {
+    if (!skills.length) return;
+    wait(true);
+    notify("");
+    try {
+      const res = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          hours: budget,
+          skills: skills.map(({ name, matched, weight }) => ({
+            name,
+            matched,
+            weight,
+          })),
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      update({ hours: budget, steps: data.steps });
+      go("plan");
+    } catch {
+      notify(
+        "Could not load the roadmap. Check your connection and try again.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
+  function edit(next: Skill[]) {
+    update({
+      skills: next,
+      steps: [],
+      done: done.filter((n) => next.some((x) => !x.matched && x.name === n)),
+    });
+  }
+  return (
+    <>
+      <header>
+        <nav>
+          <button className="brand" onClick={() => go("input")}>
+            <img src="./mark.svg" alt="" />
+            Resume Gap Mapper
+          </button>
+          <button onClick={() => go("saved")}>
+            <History /> Saved reports
+          </button>
+          <button onClick={() => help.current?.showModal()}>
+            <CircleHelp /> How it works
+          </button>
+        </nav>
+      </header>
+      <main>
+        {page === "input" ? (
+          <Input
+            {...{ cv, jd, setCv, setJd }}
+            run={() => {
+              set({
+                ...initial,
+                id: crypto.randomUUID(),
+                title: jd.trim().split("\n")[0].slice(0, 55),
+                skills: analyze(cv, jd),
+              });
+              go("report");
+            }}
+          />
+        ) : page === "saved" ? (
+          <>
+            <button onClick={() => go("input")}>
+              <ArrowLeft /> Analyzer
+            </button>
+            <h1>Saved reports</h1>
+            <p>
+              Saved in this browser only. Original documents and evidence
+              excerpts are excluded.
+            </p>
+            {!history.length && (
+              <section>
+                <h2>No saved reports yet</h2>
+                <p>Analyze a resume, then choose Save report.</p>
+                <button className="primary" onClick={() => go("input")}>
+                  Start analysis <ArrowRight />
+                </button>
+              </section>
+            )}
+            {history.map((x) => (
+              <section key={x.id} className="row">
+                <button
+                  className="title"
+                  onClick={() => {
+                    set(x);
+                    go("report");
+                  }}
+                >
+                  {x.title || "Untitled role"}
+                </button>
+                <b>{score(x.skills)}%</b>
+                <button
+                  aria-label={"Delete " + x.title}
+                  onClick={() => {
+                    if (confirm("Delete this saved report and its progress?"))
+                      persist(history.filter((y) => x.id !== y.id));
+                  }}
+                >
+                  <Trash2 />
+                </button>
+              </section>
+            ))}
+          </>
+        ) : (
+          <>
+            <div className="row controls">
+              <button onClick={() => go("input")}>
+                <ArrowLeft /> Analyzer
+              </button>
+              <button onClick={() => print()}>
+                <Printer /> Print / PDF
+              </button>
+              <button
+                className="link"
+                disabled={saved}
+                onClick={() => update({}, true)}
+              >
+                {saved ? <Check /> : <Bookmark />}
+                {saved ? "Saved locally" : "Save report"}
+              </button>
+            </div>
+            <input
+              className="role"
+              aria-label="Report name"
+              maxLength={80}
+              value={r.title}
+              placeholder="Name this report"
+              onChange={(e) => update({ title: e.target.value })}
+            />
+            <div className="tabs">
+              <button
+                className={page === "report" ? "selected" : ""}
+                onClick={() => go("report")}
+              >
+                <ChartNoAxesColumn /> Skill report
+              </button>
+              <button
+                className={page === "plan" ? "selected" : ""}
+                disabled={!skills.length || busy}
+                onClick={() => (steps.length ? go("plan") : plan())}
+              >
+                <Map /> Learning roadmap
+              </button>
+            </div>
+            {page === "report" ? (
+              <>
+                <section className="summary">
+                  <strong>{skills.length ? score(skills) + "%" : "—"}</strong>
+                  <div>
+                    <h2>Weighted skill coverage</h2>
+                    <p>
+                      {skills.length
+                        ? skills.length -
+                          gaps.length +
+                          " matched · " +
+                          gaps.length +
+                          " missing · " +
+                          gaps.filter((x) => x.weight === 2).length +
+                          " required gaps"
+                        : "No skills detected. Add requirements below."}
+                    </p>
+                  </div>
+                  <button
+                    disabled={!skills.length || busy}
+                    className="primary"
+                    onClick={() => plan()}
+                  >
+                    {busy ? "Planning…" : "Build roadmap"} <ArrowRight />
+                  </button>
+                </section>
+                <p>
+                  Required skills count twice. Review the evidence and adjust
+                  any incorrect matches. This score measures keyword coverage,
+                  not hiring odds.
+                </p>
+                <section>
+                  <div className="row">
+                    <h2>Skill evidence</h2>
+                    <select
+                      aria-label="Filter skills"
+                      value={filter}
+                      onChange={(e) => choose(e.target.value)}
+                    >
+                      {["All", "Missing", "Matched"].map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </select>
+                  </div>
+                  {skills.map((s, i) =>
+                    filter === "All" ||
+                    (s.matched ? "Matched" : "Missing") === filter ? (
+                      <div className="skill" key={s.name}>
+                        <details>
+                          <summary>{s.name}</summary>
+                          <p>Job · {s.request || "Excerpt unavailable"}</p>
+                          <p>Resume · {s.evidence || "No excerpt available"}</p>
+                        </details>
+                        <select
+                          aria-label={s.name + " importance"}
+                          value={s.weight}
+                          disabled={busy}
+                          onChange={(e) =>
+                            edit(
+                              skills.map((x, j) =>
+                                i === j ? { ...s, weight: +e.target.value } : x,
+                              ),
+                            )
+                          }
+                        >
+                          <option value={2}>Required</option>
+                          <option value={1}>Preferred</option>
+                        </select>
+                        <button
+                          className={s.matched ? "yes" : "no"}
+                          disabled={busy}
+                          onClick={() =>
+                            edit(
+                              skills.map((x, j) =>
+                                i === j ? { ...s, matched: !s.matched } : x,
+                              ),
+                            )
+                          }
+                        >
+                          {s.matched ? "Matched" : "Missing"}
+                        </button>
+                        <button
+                          disabled={busy}
+                          aria-label={"Remove " + s.name}
+                          onClick={() => edit(skills.filter((x) => x !== s))}
+                        >
+                          <X />
+                        </button>
+                      </div>
+                    ) : null,
+                  )}
+                  <form
+                    className="row"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const name = extra.trim();
+                      if (
+                        !name ||
+                        skills.some(
+                          (s) => s.name.toLowerCase() === name.toLowerCase(),
+                        )
+                      )
+                        return;
+                      edit([
+                        ...skills,
+                        {
+                          name,
+                          matched: false,
+                          weight: 2,
+                          request: "Added manually",
+                          evidence: "",
+                          aliases: [],
+                          track: "Custom",
+                          project: "",
+                        },
+                      ]);
+                      choose("All");
+                      type("");
+                    }}
+                  >
+                    <input
+                      aria-label="Additional skill"
+                      value={extra}
+                      onChange={(e) => type(e.target.value)}
+                      placeholder="Add a missing requirement"
+                      maxLength={60}
+                    />
+                    <button disabled={busy || skills.length >= 250}>
+                      + Add skill
+                    </button>
+                  </form>
+                </section>
+              </>
+            ) : (
+              <>
+                <section>
+                  <div className="row">
+                    <h2>
+                      {steps.length
+                        ? steps.at(-1)?.end + " week plan"
+                        : "All listed skills matched"}
+                    </h2>
+                    <select
+                      disabled={busy}
+                      aria-label="Hours per week"
+                      value={hours}
+                      onChange={(e) => {
+                        plan(+e.target.value);
+                      }}
+                    >
+                      {[2, 4, 6, 8, 10, 12, 16, 20].map((n) => (
+                        <option key={n} value={n}>
+                          {n} h / week
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {steps.length ? (
+                    <>
+                      <p>
+                        {done.length} of {steps.length} milestones complete ·{" "}
+                        {steps.reduce((a, x) => a + x.effort, 0)} hours of
+                        practice
+                      </p>
+                      <progress value={done.length} max={steps.length} />
+                      <small>
+                        Adjust your weekly hours to recalculate the timeline.
+                      </small>
+                    </>
+                  ) : (
+                    <p>
+                      Prepare an example of your work for each skill before your
+                      interview.
+                    </p>
+                  )}
+                </section>
+                {steps.map((s, i) => (
+                  <section key={s.name}>
+                    <small>
+                      WEEK {s.start}
+                      {s.end !== s.start ? "–" + s.end : ""} · {s.effort} HOURS
+                    </small>
+                    <h2>
+                      {i + 1}. {s.name}
+                    </h2>
+                    <p>
+                      Study {s.name} fundamentals for {s.effort / 4} h, then use{" "}
+                      {s.name} for this assignment.
+                    </p>
+                    <p>{s.project}</p>
+                    <div className="row">
+                      <a href={s.resource} target="_blank" rel="noreferrer">
+                        <BookOpen /> Find courses <ExternalLink />
+                      </a>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={done.includes(s.name)}
+                          onChange={() =>
+                            update({
+                              done: done.includes(s.name)
+                                ? done.filter((n) => n !== s.name)
+                                : [...done, s.name],
+                            })
+                          }
+                        />{" "}
+                        Completed
+                      </label>
+                    </div>
+                  </section>
+                ))}
+              </>
+            )}
+          </>
+        )}
+        {message && <p role="alert">{message}</p>}
+      </main>
+      <dialog ref={help}>
+        <div className="row">
+          <h2>How it works</h2>
+          <button aria-label="Close" onClick={() => help.current?.close()}>
+            <X />
+          </button>
+        </div>
+        <h3>1. Compare documents</h3>
+        <p>
+          Your browser looks for skill names and aliases in the two texts.
+          Review the results for context, negation and missed requirements.
+        </p>
+        <h3>2. Check the score</h3>
+        <p>
+          Each required skill is worth two points and each preferred skill one.
+          Coverage is matched points divided by total points.
+        </p>
+        <h3>3. Plan your practice</h3>
+        <p>
+          Only skill names, match status, importance and weekly hours go to the
+          planning API. It schedules four or eight practice hours per gap and
+          puts known prerequisites first. These are starting estimates.
+        </p>
+        <p>
+          Save a report to keep progress on this device. Anyone using this
+          browser profile can access saved reports.
+        </p>
+      </dialog>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

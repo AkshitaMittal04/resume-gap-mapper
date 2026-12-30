@@ -1,0 +1,72 @@
+import express from "express";
+import helmet from "helmet";
+import { rateLimit } from "express-rate-limit";
+import { z } from "zod";
+import { catalog, roadmap, score } from "./src/engine.ts";
+
+export const app = express();
+app.set("trust proxy", 1);
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        "worker-src": ["'self'", "blob:"],
+        "script-src": ["'self'", "'wasm-unsafe-eval'"],
+      },
+    },
+  }),
+);
+app.get("/healthz", (_, res) => res.json({ status: "ok" }));
+app.use(
+  "/api",
+  rateLimit({ limit: 120, windowMs: 60000 }),
+  express.json({ limit: "64kb" }),
+);
+const input = z
+  .object({
+    hours: z.number().int().min(1).max(40),
+    skills: z
+      .array(
+        z
+          .object({
+            name: z.string().trim().min(1).max(60),
+            matched: z.boolean(),
+            weight: z.union([z.literal(1), z.literal(2)]),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(250),
+  })
+  .strict();
+app.post("/api/plan", (req, res) => {
+  const result = input.safeParse(req.body);
+  if (!result.success)
+    return res.status(400).json({ error: "Invalid plan inputs" });
+  const { skills, hours } = result.data;
+  if (new Set(skills.map((s) => s.name.toLowerCase())).size !== skills.length)
+    return res.status(400).json({ error: "Duplicate skills" });
+  const enriched = skills.map((s) => ({
+    ...catalog.find((x) => x.name === s.name),
+    ...s,
+  }));
+  const steps = roadmap(enriched, hours).map(
+    ({ name, start, end, effort, project }) => ({
+      name,
+      start,
+      end,
+      effort,
+      project:
+        project ||
+        "Create a small demonstration and document two decisions, one limitation and a way to verify the result.",
+      resource:
+        "https://www.classcentral.com/search?q=" + encodeURIComponent(name),
+    }),
+  );
+  res.set("Cache-Control", "no-store").json({ coverage: score(skills), steps });
+});
+app.use(express.static(import.meta.dirname + "/dist"));
+app.use((err, req, res, next) =>
+  res.status(err.status || 500).json({ error: "Request failed" }),
+);
+if (import.meta.main) app.listen(Number(process.env.PORT || 3000), "0.0.0.0");

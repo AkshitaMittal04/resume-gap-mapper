@@ -1,0 +1,177 @@
+// Each row defines a practice track. Aliases share one canonical skill.
+const tracks = [
+  [
+    "Frontend",
+    "Build an accessible job search screen with filters, loading and error states. Test keyboard navigation and a narrow viewport.",
+    "HTML|HTML5,CSS|CSS3,JavaScript|JS|ECMAScript,TypeScript|TS,React|React.js|ReactJS,Next.js|NextJS,Angular|AngularJS,Vue|Vue.js|VueJS,Svelte,Redux,Tailwind CSS|Tailwind,GraphQL,Web accessibility|WCAG|a11y,Responsive design,Webpack,Vite,SCSS|Sass,jQuery,React Native,Flutter",
+  ],
+  [
+    "Backend",
+    "Build a job tracker with input validation, pagination and an error case. Document a successful request and a failed one.",
+    "Python,Java,C++,C#,C,Go|Golang,Rust,Ruby,PHP,Kotlin,Swift,Scala,Dart,Node.js|NodeJS,Express|Express.js|ExpressJS,Django,Flask,FastAPI,Spring|Spring Boot,.NET|ASP.NET,REST APIs|REST|RESTful|REST API|RESTful APIs,Microservices,API design,Rails|Ruby on Rails,Laravel,WebSockets,OAuth|OAuth2,JWT,gRPC,NestJS,Android,iOS",
+  ],
+  [
+    "Data",
+    "Use a public dataset to answer a business question. Include a data quality check, a reproducible transformation and a chart or query result.",
+    "SQL,PostgreSQL|Postgres,MySQL,SQLite,Redis,MongoDB,DynamoDB,Cassandra,NoSQL,Elasticsearch,Excel|Microsoft Excel,Tableau,Power BI|PowerBI,Looker,Google Sheets,Data visualization,Data analysis|Data analytics,Statistics,ETL,Data modeling,Data warehousing,Snowflake,BigQuery,Apache Spark|Spark|PySpark,Kafka|Apache Kafka,Airflow,dbt,Hadoop,Databricks,Pandas,NumPy,R,Matplotlib",
+  ],
+  [
+    "Machine learning",
+    "Create a reproducible experiment on public data. Record a baseline, check for leakage and explain three failure cases.",
+    "Machine learning|ML,Deep learning,NLP|Natural language processing,Computer vision,TensorFlow,PyTorch,Scikit-learn|sklearn,Generative AI|GenAI,LLMs|LLM|Large language models,RAG|Retrieval augmented generation,LangChain,MLOps,Feature engineering,A/B testing,Prompt engineering,Artificial intelligence|AI",
+  ],
+  [
+    "Infrastructure",
+    "Ship a small demo to a local sandbox. Record setup steps, logs and a recovery procedure after a simulated failure.",
+    "Linux,Bash|Shell scripting,Git,GitHub,GitHub Actions,GitLab,Docker,Kubernetes|K8s,CI/CD|continuous integration|continuous delivery|CICD,Jenkins,Terraform,Ansible,AWS|Amazon Web Services,Azure|Microsoft Azure,GCP|Google Cloud|Google Cloud Platform,DevOps,Serverless,Lambda|AWS Lambda,S3,EC2,Nginx,Prometheus,Grafana,Networking,TCP/IP,Cybersecurity,Information security,Cloud computing",
+  ],
+  [
+    "Engineering",
+    "Implement a small feature, document your trade-offs and add tests for normal, boundary and failure cases.",
+    "Data structures|DSA,Algorithms|DSA,System design,Distributed systems,OOP|Object oriented programming|Object-oriented programming,Design patterns,Unit testing|Unit tests,Integration testing,Test automation,Jest,Vitest,Pytest,JUnit,Cypress,Playwright,Selenium,Postman,Debugging,TDD|Test driven development",
+  ],
+  [
+    "Product & teamwork",
+    "Write a one-page case study for a product improvement. Include a goal, constraints, an artifact and a peer feedback summary.",
+    "Agile,Scrum,Jira,Kanban,Figma,UX|User experience,UI|User interface,User research,Wireframing,Prototyping,Product management,Project management,Stakeholder management,Communication|Communication skills,Leadership,Collaboration,Problem solving|Problem-solving,Marketing,SEO,Google Analytics,Salesforce,CRM,Technical writing,Sales",
+  ],
+];
+export const catalog = tracks.flatMap(([track, project, terms]) =>
+  terms.split(",").map((term) => {
+    const aliases = term.split("|");
+    return { name: aliases[0], track, project, aliases };
+  }),
+);
+const preferred =
+  /\b(preferred|bonus|optional|nice[- ]to[- ]have|a plus|desirable|good to have)\b/i;
+const required =
+  /\b(required|requirements|must[- ]have|essential|minimum|mandatory|responsibilities|core skills)\b/i;
+function lines(text: string) {
+  let optional = false;
+  return text.split(/\n|;|(?<=[.!?])\s+/).map((s) => {
+    const line = s.trim();
+    if (
+      line.length < 65 &&
+      (!line.includes(":") || line.endsWith(":")) &&
+      /^(?:#+\s*)?(?:preferred|bonus|optional|nice|desirable|requirements|required|minimum|essential|must|responsibilities|core skills)/i.test(
+        line,
+      )
+    )
+      optional = preferred.test(line);
+    return {
+      line,
+      weight: preferred.test(line)
+        ? 1
+        : required.test(line)
+          ? 2
+          : optional
+            ? 1
+            : 2,
+    };
+  });
+}
+function pattern(term: string) {
+  const escaped = term
+    .replace(/[.*+?^$(){}|[\]\\]/g, "\\$&")
+    .replace(/ /g, "[\\s-]+");
+  return new RegExp(
+    (term === "JS" ? "(?<![.])" : "") +
+      "(?<![\\p{L}\\p{N}_])" +
+      escaped +
+      "(?![\\p{L}\\p{N}_+#])",
+    ["C", "R", "Go", "TS", "AI", "ML", "UI"].includes(term) ? "u" : "iu",
+  );
+}
+export function analyze(resume: string, job: string, extra: string[] = []) {
+  const jd = lines(job),
+    cv = lines(resume);
+  const custom = [
+    ...new Set(
+      extra
+        .map((x) => x.trim())
+        .filter(
+          (x) =>
+            x &&
+            !catalog.some((c) =>
+              c.aliases.some((a) => a.toLowerCase() === x.toLowerCase()),
+            ),
+        ),
+    ),
+  ];
+  return [
+    ...catalog,
+    ...custom.map((name) => ({
+      name,
+      aliases: [name],
+      track: "Custom",
+      project: tracks[5][1],
+    })),
+  ]
+    .flatMap((skill) => {
+      const expressions = skill.aliases.map(pattern);
+      const matches = ({ line }: { line: string }) =>
+        expressions.some((p) => p.test(line));
+      const request = jd.filter(matches).sort((a, b) => b.weight - a.weight)[0];
+      if (!request && skill.track !== "Custom") return [];
+      const evidence = cv.find(matches)?.line || "";
+      return [
+        {
+          ...skill,
+          weight: request?.weight ?? 2,
+          request: request?.line || "Added manually",
+          evidence,
+          matched: !!evidence,
+        },
+      ];
+    })
+    .sort((a, b) => b.weight - a.weight);
+}
+export type Skill = ReturnType<typeof analyze>[number];
+export function score(skills: Skill[]) {
+  const total = skills.reduce((s, x) => s + x.weight, 0);
+  return total
+    ? Math.round(
+        (100 * skills.reduce((s, x) => s + (x.matched ? x.weight : 0), 0)) /
+          total,
+      )
+    : 0;
+}
+const prerequisites: Record<string, string[]> = {
+  "React Native": ["React"],
+  "Next.js": ["React"],
+  React: ["JavaScript"],
+  TypeScript: ["JavaScript"],
+  Redux: ["React"],
+  Kubernetes: ["Docker"],
+  "GitHub Actions": ["Git"],
+  Django: ["Python"],
+  Flask: ["Python"],
+  FastAPI: ["Python"],
+  Pandas: ["Python"],
+  NumPy: ["Python"],
+  "Deep learning": ["Machine learning"],
+  PyTorch: ["Python"],
+  PostgreSQL: ["SQL"],
+  MySQL: ["SQL"],
+  RAG: ["LLMs"],
+};
+export function roadmap(skills: Skill[], budget: number) {
+  const gaps = skills.filter((x) => !x.matched),
+    ordered: Skill[] = [];
+  function add(x: Skill) {
+    if (ordered.includes(x)) return;
+    for (const n of prerequisites[x.name] || []) {
+      const dep = gaps.find((g) => g.name === n);
+      if (dep) add(dep);
+    }
+    ordered.push(x);
+  }
+  gaps.forEach(add);
+  let hours = 0;
+  return ordered.map((x) => {
+    const start = Math.floor(hours / budget) + 1;
+    const effort = x.weight === 2 ? 8 : 4;
+    hours += effort;
+    return { ...x, start, end: Math.ceil(hours / budget), effort };
+  });
+}
