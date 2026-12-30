@@ -298,6 +298,7 @@ function Drill({
       <p>
         Use {skill.name}. {challenge}
       </p>
+      <CodePuzzle skill={skill} />
       <h3>Interview rehearsal</h3>
       <p>
         How would you use {skill.name} to solve this challenge? Include a
@@ -346,5 +347,89 @@ function Drill({
       </button>
       <p role="status">{feedback}</p>
     </section>
+  );
+}
+
+function CodePuzzle({ skill }: { skill: Skill }) {
+  const [order, arrange] = useState<number[]>([]);
+  const [prompt, lines]: [string, string[]] =
+    skill.track === "Data"
+      ? [
+          "Find skills requested by at least three roles, highest demand first.",
+          [
+            "SELECT skill, COUNT(DISTINCT role_id) AS demand",
+            "FROM job_skills",
+            "GROUP BY skill",
+            "HAVING COUNT(DISTINCT role_id) >= 3",
+            "ORDER BY demand DESC;",
+          ],
+        ]
+      : skill.track === "Infrastructure"
+        ? [
+            "Build a Node container that caches dependencies before copying application code.",
+            [
+              "FROM node:24-slim",
+              "WORKDIR /app",
+              "COPY package*.json ./",
+              "RUN npm ci",
+              "COPY . .",
+              'CMD ["npm", "start"]',
+            ],
+          ]
+        : skill.track === "Backend" || skill.track === "Machine learning"
+          ? [
+              "Build a Python function that counts each missing skill once per role.",
+              [
+                "def demand(roles):",
+                "    counts = {}",
+                "    for role in roles:",
+                "        for skill in set(role):",
+                "            counts[skill] = counts.get(skill, 0) + 1",
+                "    return counts",
+              ],
+            ]
+          : [
+              "Build a JavaScript function to rank uncovered skills by demand without mutating the input.",
+              [
+                "function rank(skills) {",
+                "  const gaps = skills.filter(s => !s.matched);",
+                "  gaps.sort((a, b) => b.demand - a.demand);",
+                "  return gaps.map(s => s.name);",
+                "}",
+              ],
+            ];
+  const sequence = lines.map((_, i) => (i + 2) % lines.length).reverse();
+  const filled = order.length === lines.length;
+  return (
+    <details className="puzzle">
+      <summary>Code challenge · Arrange the lines</summary>
+      <p>{prompt} Select each line in order.</p>
+      {sequence
+        .filter((i) => !order.includes(i))
+        .map((i) => (
+          <button key={i} onClick={() => arrange([...order, i])}>
+            <code>{lines[i]}</code>
+          </button>
+        ))}
+      <pre>{order.map((i) => lines[i]).join("\n") || "Your solution"}</pre>
+      {filled && (
+        <p role="status">
+          {order.every((x, i) => x === i)
+            ? "Correct sequence. Explain the runtime and one edge case."
+            : "Review line " +
+              (order.findIndex((x, i) => x !== i) + 1) +
+              " and check which statements depend on earlier ones."}
+        </p>
+      )}
+      <div className="row">
+        <button
+          disabled={!order.length}
+          onClick={() => arrange(order.slice(0, -1))}
+        >
+          Undo line
+        </button>
+        <button onClick={() => arrange([])}>Start over</button>
+      </div>
+    </details>
   );
 }

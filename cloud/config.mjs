@@ -4,8 +4,17 @@ export const origin =
   (process.env.VERCEL
     ? "https://resume-gap-mapper.vercel.app"
     : "http://localhost:3000");
+const connection = process.env.DATABASE_URL
+  ? new URL(process.env.DATABASE_URL)
+  : null;
+if (
+  connection &&
+  (process.env.VERCEL || connection.hostname.endsWith(".neon.tech"))
+) {
+  connection.searchParams.set("sslmode", "verify-full");
+}
 export const db = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: connection?.href,
   max: 3,
   connectionTimeoutMillis: 12000,
   idleTimeoutMillis: 10000,

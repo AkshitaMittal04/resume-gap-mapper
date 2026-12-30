@@ -53,8 +53,9 @@ export default async function account(req, res) {
     const url = new URL(req.url, origin),
       op = url.searchParams.get("op");
     const callback =
-      url.pathname.match(/^\/api\/auth\/callback\/(google|github)$/)?.[1] ||
-      url.searchParams.get("provider");
+      req.method === "GET" &&
+      (url.pathname.match(/^\/api\/auth\/callback\/(google|github)$/)?.[1] ||
+        url.searchParams.get("provider"));
     const headers = fromNodeHeaders(req.headers);
     if (
       req.method !== "GET" &&

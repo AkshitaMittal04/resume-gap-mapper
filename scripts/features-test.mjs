@@ -37,6 +37,23 @@ try {
   await p.locator("fieldset").first().getByRole("radio").first().check();
   await p.locator("fieldset").last().getByRole("radio").first().check();
   await p.getByText(/\/2 ·/).waitFor();
+  await p.getByText(/Code challenge/).click();
+  for (const name of [
+    "function rank(skills) {",
+    "const gaps = skills.filter(s => !s.matched);",
+    "gaps.sort((a, b) => b.demand - a.demand);",
+    "return gaps.map(s => s.name);",
+    "}",
+  ])
+    await click(name);
+  await p.getByText(/Correct sequence/).waitFor();
+  await p
+    .getByPlaceholder("Describe your approach…")
+    .fill(
+      "I would test this implementation against repeated entries and compare runtime on long lists.",
+    );
+  await click("Evaluate answer");
+  await p.getByText(/Follow-up:/).waitFor({ timeout: 90000 });
   await click("Evidence lab");
   await click("Find semantic matches");
   await p

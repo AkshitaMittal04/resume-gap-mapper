@@ -196,3 +196,25 @@ input[type="file"] {
 .role {
   max-width: 100%;
 }
+.puzzle {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.puzzle pre,
+.puzzle code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.puzzle pre {
+  background: #133b37;
+  color: #eafff4;
+  padding: 12px;
+  border-radius: 9px;
+}
+.puzzle button {
+  max-width: 100%;
+  justify-content: start;
+  color: var(--teal);
+}
