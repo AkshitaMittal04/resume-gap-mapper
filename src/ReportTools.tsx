@@ -309,6 +309,89 @@ export function Versions({ report }: { report: Report }) {
     </>
   );
 }
+function Coach({
+  question,
+  answer,
+  skill,
+  onTip,
+}: {
+  question: string;
+  answer: string;
+  skill: string;
+  onTip: (tip: string) => void;
+}) {
+  const [busy, setBusy] = useState(false),
+    [review, setReview] =
+      useState<Awaited<ReturnType<typeof import("./coach").reviewAnswer>>>(),
+    [error, warn] = useState("");
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+  async function ask() {
+    setBusy(true);
+    warn("");
+    try {
+      const { reviewAnswer } = await import("./coach");
+      const data = await reviewAnswer(answer, skill, question);
+      setReview(data);
+      if (active.current) onTip(data.tip);
+    } catch {
+      warn(
+        "The local model could not run. Retry with a longer sentence or reload to download the model.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="highlight" style={{ overflowWrap: "anywhere" }}>
+      <b>AI interview coach · MiniLM</b>
+      {review ? (
+        <>
+          <p>
+            <b>Closest passage</b>
+          </p>
+          <p>“{review.quote}”</p>
+          <p>
+            {!review.related
+              ? "The model found little connection to " +
+                skill +
+                ". Give a specific example of using it."
+              : review.topic === review.quote
+                ? "This sentence also connects most closely to " + skill + "."
+                : "Your closest connection to " +
+                  skill +
+                  " was “" +
+                  review.topic +
+                  "”"}
+          </p>
+          <p>
+            <b>Practice next · {review.focus}</b>
+          </p>
+          <p>{review.tip}</p>
+        </>
+      ) : (
+        <>
+          <p>
+            Compare your answer with the question, skill and interview criteria.
+            Runs on this device. The first review downloads the model.
+          </p>
+          <button disabled={busy} onClick={ask}>
+            {busy ? "Comparing passages…" : "Get AI feedback"}
+          </button>
+        </>
+      )}
+      <small role="status">
+        {error ||
+          "Semantic similarity is a practice cue. It cannot verify technical correctness."}
+      </small>
+    </div>
+  );
+}
 export function Interview({
   report,
   record,
@@ -355,8 +438,8 @@ export function Interview({
       <h2>Mock interview</h2>
       <p>
         Three questions based on your target role, selected skill and first
-        answer. Feedback checks answer structure using text cues. Technical
-        correctness needs a human review.
+        answer. Get instant local feedback, then request an optional AI review
+        of each response.
       </p>
       {round < 0 ? (
         <>
@@ -418,6 +501,18 @@ export function Interview({
             </>
           ) : (
             <>
+              <Coach
+                onTip={(tip) => {
+                  if (round === 0)
+                    add((h) =>
+                      h.map((r, i) => (i === 0 ? { ...r, follow: tip } : r)),
+                    );
+                }}
+                key={round}
+                question={question}
+                answer={answer}
+                skill={skill}
+              />
               <h3>Answer feedback</h3>
               {result.checks.map((c) => (
                 <p key={c.name}>

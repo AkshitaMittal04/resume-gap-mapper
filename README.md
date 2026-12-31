@@ -12,14 +12,14 @@ Compare a resume with up to 20 jobs, investigate missing evidence and choose whi
 
 [Explore the job market](https://resume-gap-mapper.vercel.app/?hub=market) or [start with a sample report](https://resume-gap-mapper.vercel.app/?demo=1).
 
-![Career hub displaying skill frequencies for 18 engineering jobs at six employers](docs/market.png)
+![Career hub displaying skill frequencies for 30 engineering jobs at ten employers](docs/market.png)
 
-1. **Market intelligence** — Choose a title, location and employer, then select **Analyze market**. The dashboard samples up to three recently updated matching postings per Greenhouse board across six employers, or up to twelve from one board. Each posting contributes at most one count per skill. Click a skill to audit its sources. Mentions can include optional qualifications or company background. This sample cannot estimate the whole market.
+1. **Market intelligence** — Choose a title, location and employer, then select **Analyze market**. The dashboard samples up to three recent matching postings per board across ten employers, or up to twelve from one board. Each posting contributes at most one count per skill. Click a skill to audit its sources. Mentions can include optional qualifications or company background. This sample cannot estimate the whole market.
 2. **Application tracker** — Open a posting and choose **Track application** to manage its stage, notes and deadline, or **Use in analyzer** to compare it with a resume.
 3. **GitHub projects** — Turn a skill gap into a build brief. Search public repositories for examples on demand. GitHub rate limits can affect results.
-4. **Mock interview** — Rehearse three prompts. A rule-based coach checks for context, personal action, trade-offs and evidence. Follow-ups target missing cues. Technical correctness requires human review.
+4. **Mock interview** — Rehearse three prompts. Choose **Get AI feedback** to run MiniLM on the device. The coach compares answer passages against the question, skill, decision rationale, validation and failure handling using normalized embeddings. It quotes the nearest passage and selects a follow-up from a practice rubric. Similarity thresholds are heuristics. They do not grade correctness.
 5. **Resume versions** — Compare a revision with the same weighted requirements. Review newly supported skills and evidence lost during editing.
-6. **Learning progress** — Check weekly activity and achievements. Weeks start on Monday. Applications and activity stay in this browser, independent of account sync.
+6. **Learning progress** — Check weekly activity and achievements. Weeks start on Monday. Guests store applications and activity in this browser. Signed-in users automatically save both to PostgreSQL and can explicitly import guest entries. Each save checks the session owner and the last loaded version to prevent stale writes. Reload to pick up changes from other devices. Roadmap snapshots still use manual sync.
 7. **PDF report** — Select **Download PDF** from a report to export a readable summary and learning plan without including raw documents.
 
 Run `npm run test:browser` after building and installing Playwright Chromium. The career hub suite uses deterministic responses by default and reads the exported PDF back to check its contents. Set `LIVE_FEEDS=1` to exercise public sources.
@@ -44,7 +44,7 @@ Start with a question. **If I have 12 hours to study for three roles, which skil
 
 Choose **Find jobs**, select an employer, then filter openings by title or location. Preview the skills detected, check the employer's posting and choose **Use this job** to import editable text. A pasted description works for any other company.
 
-The server reads six companies' public [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html) feeds. It sends only the selected board and job ID upstream. Title and location filters run locally. The service caches results for up to ten minutes and may serve stale results briefly during refresh. Listings can close at any time. The app detects skills using its catalog and the words in the posting. The employer does not supply a verified list of required skills.
+The server reads six companies' public [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html) feeds plus Ashby boards for Linear, Notion and OpenAI and Lever postings for Palantir. It sends only the selected board and job ID upstream. Title and location filters run locally. The service caches results for up to ten minutes and may serve stale results briefly during refresh. Listings can close at any time. The app detects skills using its catalog and the words in the posting. The employer does not supply a verified list of required skills.
 
 ![Multi-role skill coverage simulator](docs/comparison.png)
 

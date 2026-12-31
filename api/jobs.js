@@ -28,6 +28,60 @@ function summary(j) {
     url: /^https:\/\//i.test(j.absolute_url) ? j.absolute_url : null,
   };
 }
+const ashby = new Set(["notion", "linear", "openai"]);
+const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+// Ashby and Lever return all descriptions in one feed. Coalesce parallel
+// detail requests without keeping user search terms or resume data.
+const cache = new Map();
+async function external(company, request) {
+  const lever = company === "palantir";
+  const url = lever
+    ? "https://api.lever.co/v0/postings/palantir?mode=json"
+    : "https://api.ashbyhq.com/posting-api/job-board/" + company;
+  const response = await request(url, {
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw Error();
+  const data = await response.json();
+  return (lever ? data : data.jobs)
+    .filter((j) => j.isListed !== false && uuid.test(j.id))
+    .map((j) => {
+      const url = lever ? j.hostedUrl : j.jobUrl;
+      const description = lever
+        ? [
+            j.descriptionPlain,
+            ...(j.lists || []).map((l) => l.text + "\n" + jobText(l.content)),
+            j.additionalPlain,
+          ]
+            .filter(Boolean)
+            .join("\n")
+        : j.descriptionPlain;
+      return {
+        id: j.id,
+        title: lever ? j.text : j.title,
+        location:
+          (lever ? j.categories?.location : j.location) ||
+          "Location unspecified",
+        updated: new Date(lever ? j.createdAt : j.publishedAt).toISOString(),
+        url: /^https:\/\//i.test(url) ? url : null,
+        description: description?.trim().slice(0, 50000),
+      };
+    })
+    .filter((j) => j.description && j.title)
+    .sort((a, b) => b.updated.localeCompare(a.updated));
+}
+function feed(company, request) {
+  if (request !== fetch) return external(company, request);
+  const hit = cache.get(company);
+  if (hit && hit.until > Date.now()) return hit.promise;
+  const promise = external(company, request).catch((e) => {
+    cache.delete(company);
+    throw e;
+  });
+  cache.set(company, { until: Date.now() + 300000, promise });
+  return promise;
+}
 export function jobHandler(request = fetch) {
   return async function jobs(req, res) {
     const send = (code, body) => {
@@ -39,13 +93,25 @@ export function jobHandler(request = fetch) {
     const params = new URL(req.url, "https://localhost").searchParams;
     const company = params.get("company"),
       id = params.get("id");
+    const other = ashby.has(company) || company === "palantir";
     if (
       !company ||
       !Object.hasOwn(boards, company) ||
-      (id !== null && !/^\d{1,15}$/.test(id))
+      (id !== null && !(other ? uuid : /^\d{1,15}$/).test(id))
     )
       return send(400, { error: "Choose a supported company and job." });
     try {
+      if (other) {
+        const rows = await feed(company, request);
+        const job = id && rows.find((j) => j.id === id);
+        if (id && !job)
+          return send(404, { error: "This opening is no longer available." });
+        res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300");
+        return send(
+          200,
+          job || { jobs: rows.map(({ description, ...j }) => j) },
+        );
+      }
       const response = await request(
         "https://boards-api.greenhouse.io/v1/boards/" +
           company +

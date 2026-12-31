@@ -81,6 +81,8 @@ export function Cloud({
         return;
       }
       show(data);
+      if (state && state.user !== data.user)
+        window.dispatchEvent(new Event("rgm-session"));
       if (op === "save" && data.user)
         note("Snapshot synced. Save again after changes.");
       if (payload && !data.user) note("Session ended. Sign in again.");

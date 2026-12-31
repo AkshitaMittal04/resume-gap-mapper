@@ -104,6 +104,13 @@ try {
         "I built a parser because our team needed better validation. I tested 30 inputs.",
       );
     await click("Review my answer");
+    if (i === 0) {
+      await click("Get AI feedback");
+      await p
+        .getByText("Closest passage", { exact: true })
+        .waitFor({ timeout: 60000 });
+      await mobile();
+    }
     if (i !== 2) await click("Next question");
   }
   await p.getByText("Interview complete").waitFor();
@@ -147,6 +154,43 @@ try {
   console.log(
     "PASS: demand, filtering, deadlines, tracker persistence and deletion",
   );
+  let saved = { owner: "synthetic", version: 0, apps: [], activity: [] };
+  await p.route("**/api/account?op=career", async (route) => {
+    const request = route.request();
+    if (request.method() === "POST") {
+      const body = request.postDataJSON();
+      assert.equal(body.version, saved.version);
+      saved = { ...body, version: body.version + 1 };
+    }
+    await route.fulfill({ json: saved });
+  });
+  await p.reload();
+  await click("Career hub");
+  await click("Applications");
+  await p.getByText("Synced to your account").waitFor();
+  assert.equal(saved.activity.length, 0);
+  p.once("dialog", (d) => d.accept());
+  await click("Import guest data");
+  await p.getByText("Synced to your account").waitFor();
+  assert.ok(saved.activity.length > 0);
+  await p.getByLabel("Company", { exact: true }).fill("Cloud fixture");
+  await p.getByLabel("Role", { exact: true }).fill("Tester");
+  await click("Add application");
+  await p.getByText("Synced to your account").waitFor();
+  assert.equal(saved.apps.length, 1);
+  await p.reload();
+  await click("Career hub");
+  await click("Applications");
+  await p
+    .locator(".application")
+    .filter({ hasText: "Cloud fixture" })
+    .waitFor();
+  assert.ok(
+    !(await p.evaluate(() => JSON.stringify(localStorage))).includes(
+      "Cloud fixture",
+    ),
+  );
+  console.log("PASS: guest isolation, explicit import and account restore");
 } finally {
   await browser.close();
   server.close();

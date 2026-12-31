@@ -1,3 +1,4 @@
+import { career } from "../cloud/career.mjs";
 import { createMailCheck } from "../cloud/mail.mjs";
 import { betterAuth } from "better-auth";
 import { fromNodeHeaders } from "better-auth/node";
@@ -72,7 +73,9 @@ export function makeHandler(
       !auth &&
       !process.env.VERCEL &&
       req.method === "GET" &&
-      new URL(req.url, origin).searchParams.get("op") === "list"
+      ["list", "career"].includes(
+        new URL(req.url, origin).searchParams.get("op"),
+      )
     )
       return send(200, { localOnly: true, user: null });
     if (!auth)
@@ -183,6 +186,18 @@ export function makeHandler(
         return res.end(await reply.text());
       }
       const session = await auth.api.getSession({ headers });
+      if (op === "career") {
+        if (!session)
+          return req.method === "GET"
+            ? send(200, { user: null })
+            : send(401, { message: "Sign in to sync." });
+        return await career(
+          db,
+          session.user.id,
+          req.method === "POST" ? (req.body ?? null) : undefined,
+          send,
+        );
+      }
       if (!session)
         return send(200, {
           providers: Object.keys(socialProviders),

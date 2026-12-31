@@ -56,7 +56,7 @@
       <h2>Finding a job</h2>
       <p>
         When you browse openings, our server requests the selected employer’s
-        public job list or posting from Greenhouse. Your search words and resume
+        public job list or posting from Greenhouse, Ashby or Lever. Your search words and resume
         stay in your browser. Opening an employer link takes you to its website.
       </p>
       <h2>Analysis and saved reports</h2>
@@ -91,14 +91,21 @@
       </p>
       <h2>Career hub</h2>
       <p>
-        Application details, notes and learning activity stay in this browser
-        until deleted or site data is cleared. Other people using the same
-        browser profile can see them, even after sign-out. The comparison and
-        interview tools do not save revised resume text or interview answers.
+        Guests store applications, notes and study events in this browser.
+        Other people using the same browser profile can see guest data.
+        With an active account connection, changes to these items sync to Neon
+        PostgreSQL. You can import guest data explicitly, delete applications
+        or clear your activity. Guest copies remain separate.
+        Revised resume text and interview answers are not saved to your account.
         Downloaded PDFs remain on your device until you remove them.
       </p>
       <p>
-        Market searches request public Greenhouse postings through our API.
+        Interview feedback runs on this device. The browser downloads the
+        MiniLM model from this site. Your answers stay in the current interview
+        and are never included in cloud activity.
+      </p>
+      <p>
+        Market searches request public postings through our API.
         Searching for project examples sends the selected skill to GitHub.
         Neither search sends your resume to those providers.
       </p>

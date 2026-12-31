@@ -4,5 +4,9 @@
   "datadog": "Datadog",
   "mongodb": "MongoDB",
   "figma": "Figma",
-  "coinbase": "Coinbase"
+  "coinbase": "Coinbase",
+  "linear": "Linear",
+  "notion": "Notion",
+  "openai": "OpenAI",
+  "palantir": "Palantir"
 }

@@ -65,8 +65,8 @@ export function Tracker({
       <section>
         <h2>Application tracker</h2>
         <p>
-          Manage next steps and deadlines in this browser. Dates are local. No
-          emails or applications are sent.
+          Manage next steps and deadlines. Dates are local. No emails or
+          applications are sent.
         </p>
         <form
           className="application-form"
@@ -320,7 +320,7 @@ export function Progress({
               onClick={() => {
                 if (
                   confirm(
-                    "Clear all activity and achievements on this browser?",
+                    "Clear all activity and achievements in this workspace?",
                   )
                 )
                   clear();
@@ -335,10 +335,7 @@ export function Progress({
             {x.date} · {x.kind} · {x.skill}
           </p>
         ))}
-        <small>
-          This history stays on this device. Editing a report leaves completed
-          activity intact.
-        </small>
+        <small>Editing a report leaves completed activity intact.</small>
       </section>
     </>
   );

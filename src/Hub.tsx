@@ -32,6 +32,7 @@ const panels = [
   ["Resume versions", Files],
 ] as const;
 export function Hub({
+  sync,
   report,
   tab,
   change,
@@ -43,6 +44,7 @@ export function Hub({
   sample,
   setSample,
 }: {
+  sync: ReturnType<typeof import("./useCareer").useCareer>["sync"];
   report: Report;
   tab: number;
   change: (tab: number) => void;
@@ -85,10 +87,21 @@ export function Hub({
           </button>
         ))}
       </div>
+      {(tab === 1 || tab === 2 || sync.retry) && (
+        <div className="row hub-context">
+          <span role="status">{sync.message}</span>
+          {sync.retry && <button onClick={sync.retry}>Retry sync</button>}
+          {sync.importGuest && (
+            <button onClick={sync.importGuest}>Import guest data</button>
+          )}
+        </div>
+      )}
       {(activity.error || apps.error) && (
         <p role="alert">{activity.error || apps.error}</p>
       )}
-      {tab >= 3 && !report.id ? (
+      {(tab === 1 || tab === 2) && sync.message === "Checking account…" ? (
+        <p>Loading your workspace…</p>
+      ) : tab >= 3 && !report.id ? (
         <section>
           <h2>Start with a target role</h2>
           <p>

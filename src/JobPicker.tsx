@@ -89,7 +89,10 @@ export function JobPicker({
           <X />
         </button>
       </div>
-      <p>Public openings via Greenhouse · Your resume stays private.</p>
+      <p>
+        Public openings via Greenhouse, Ashby and Lever · Your resume stays
+        private.
+      </p>
       {jobId ? (
         <button className="link" onClick={() => choose("")}>
           ← Back to {companyName} jobs

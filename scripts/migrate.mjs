@@ -1,3 +1,4 @@
+import { schema } from "../cloud/career.mjs";
 import { getMigrations } from "better-auth/db/migration";
 import { db, options } from "../cloud/config.mjs";
 if (!process.env.DATABASE_URL) throw Error("Provide DATABASE_URL");
@@ -10,6 +11,7 @@ try {
   await db.query(
     "CREATE INDEX IF NOT EXISTS rgm_recent ON rgm_reports(owner_id,updated_at DESC)",
   );
+  await db.query(schema);
   console.log(
     "Verified tables:",
     (

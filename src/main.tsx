@@ -31,8 +31,8 @@ import "@fontsource-variable/manrope";
 import "./style.css";
 
 import { Hub, type Sample } from "./Hub";
-import { useShelf } from "./Organizer";
-import { day, type Application, type Activity } from "./career";
+import { useCareer } from "./useCareer";
+import { day } from "./career";
 import "./hub.css";
 type Step = {
   name: string;
@@ -110,8 +110,7 @@ function App() {
     [extra, type] = useState(""),
     [filter, choose] = useState("All"),
     [busy, wait] = useState(false);
-  const apps = useShelf<Application>("rgm-applications-v1");
-  const activity = useShelf<Activity>("rgm-activity-v1");
+  const { apps, activity, sync } = useCareer();
   const [tab, chooseTab] = useState(0),
     [market, setMarket] = useState<Sample>(),
     [downloading, download] = useState(false);
@@ -263,6 +262,8 @@ function App() {
       <main>
         {page === "hub" ? (
           <Hub
+            key={sync.owner || "guest"}
+            sync={sync}
             report={r}
             tab={tab}
             change={openHub}

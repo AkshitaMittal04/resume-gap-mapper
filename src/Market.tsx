@@ -121,7 +121,7 @@ export function Market({
       filter: [
         role.trim() || "All roles",
         location.trim() || "All locations",
-        company ? sources[0][1] : "Six boards",
+        company ? sources[0][1] : employers.length + " boards",
       ].join(" · "),
       note,
     });
@@ -140,8 +140,8 @@ export function Market({
       <section className="market">
         <h2>Job market intelligence</h2>
         <p>
-          Which skills do employers mention? Check up to three recently updated
-          openings per company or twelve for one employer.
+          Which skills do employers mention? Check up to three recent openings
+          per company or twelve for one employer.
         </p>
         <form
           onSubmit={(e) => {
@@ -168,7 +168,7 @@ export function Market({
           <label>
             Job boards
             <select value={company} onChange={(e) => pick(e.target.value)}>
-              <option value="">All six employers</option>
+              <option value="">All {employers.length} employers</option>
               {employers.map(([key, name]) => (
                 <option key={key} value={key}>
                   {name}
@@ -196,7 +196,7 @@ export function Market({
         {error && <p role="alert">{error}</p>}
         {sample && (
           <p>
-            {sample.filter} · Checked {sample.time} · Greenhouse
+            {sample.filter} · Checked {sample.time}
             <br />
             {sample.note}
           </p>

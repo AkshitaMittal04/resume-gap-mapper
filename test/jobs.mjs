@@ -74,3 +74,43 @@ test("job feed errors are recoverable and report closed postings", async () => {
     502,
   );
 });
+test("Ashby and Lever expose summaries and resolve UUIDs without accepting arbitrary URLs", async () => {
+  const id = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+  for (const company of ["linear", "palantir"]) {
+    const request = async (url) => {
+      assert.ok(
+        url.startsWith(
+          company === "linear"
+            ? "https://api.ashbyhq.com/"
+            : "https://api.lever.co/",
+        ),
+      );
+      const job = {
+        id,
+        text: "Developer",
+        title: "Developer",
+        descriptionPlain: "Build services",
+        publishedAt: "2026-01-01",
+        createdAt: 123456,
+        lists: [{ text: "Skills", content: "<b>SQL</b>" }],
+      };
+      return {
+        ok: true,
+        json: async () =>
+          company === "linear"
+            ? { jobs: [job, { ...job, isListed: false }] }
+            : [job],
+      };
+    };
+    const list = await call("company=" + company, request);
+    assert.equal(list.data.jobs.length, 1);
+    assert.equal(list.data.jobs[0].description, undefined);
+    const detail = await call("company=" + company + "&id=" + id, request);
+    assert.match(detail.data.description, /Build services/);
+    if (company === "palantir") assert.match(detail.data.description, /SQL/);
+    assert.equal(
+      (await call("company=" + company + "&id=../bad", request)).statusCode,
+      400,
+    );
+  }
+});
