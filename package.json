@@ -5,7 +5,7 @@
   "scripts": {
     "evaluate": "node scripts/evaluate.mjs",
     "migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
-    "test:browser": "node scripts/browser-test.mjs && node scripts/features-test.mjs",
+    "test:browser": "node scripts/browser-test.mjs && node scripts/features-test.mjs && node scripts/hub-test.mjs",
     "prebuild": "node scripts/ocr-assets.mjs && node scripts/model.mjs",
     "predev": "node scripts/ocr-assets.mjs && node scripts/model.mjs",
     "build": "tsc && vite build",
@@ -34,6 +34,7 @@
     "lucide-react": "^1.97.0",
     "nodemailer": "^11.4.1",
     "pdfjs-dist": "^6.5.438",
+    "pdfmake": "^0.3.16",
     "pg": "^8.23.1",
     "prettier": "^3.10.3",
     "react": "^19.3.1",
@@ -44,6 +45,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/pdfmake": "^0.3.6",
     "playwright": "^1.66.1"
   }
 }

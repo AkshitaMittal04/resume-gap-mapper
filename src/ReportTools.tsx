@@ -1,0 +1,471 @@
+import { useState, useEffect, useRef } from "react";
+import { compareRevision, feedback, type Activity } from "./career";
+import { practice } from "./practice.mjs";
+import { extract } from "./read";
+import type { Report } from "./main";
+import type { Skill } from "./engine";
+import { ExternalLink, CheckCircle2 } from "lucide-react";
+type RecordActivity = (kind: string, skill: string) => void;
+type Repo = {
+  full_name: string;
+  description: string;
+  stargazers_count: number;
+};
+export function Projects({
+  report,
+  record,
+  log,
+}: {
+  report: Report;
+  record: RecordActivity;
+  log: Activity[];
+}) {
+  const gaps = report.skills
+    .filter((s) => !s.matched)
+    .sort((a, b) => b.weight - a.weight);
+  const [target, pick] = useState(gaps[0]?.name);
+  const skill = gaps.find((x) => x.name === target);
+  if (!skill)
+    return (
+      <section>
+        <h2>Project ideas</h2>
+        <p>
+          No missing skills detected. Check the evidence in your skill report or
+          add another requirement.
+        </p>
+      </section>
+    );
+  return (
+    <>
+      <section>
+        <h2>Build evidence on GitHub</h2>
+        <p>
+          Select a missing skill to get a project brief, a test to demonstrate
+          and a question to prepare for an interview.
+        </p>
+        <div className="chips">
+          {gaps.map((g) => (
+            <button
+              key={g.name}
+              aria-pressed={target === g.name}
+              onClick={() => pick(g.name)}
+            >
+              {g.name}
+            </button>
+          ))}
+        </div>
+      </section>
+      <Brief
+        key={target}
+        skill={skill}
+        record={record}
+        built={log.some((x) => x.kind === "Project" && x.skill === target)}
+      />
+    </>
+  );
+}
+
+function Brief({
+  skill,
+  record,
+  built,
+}: {
+  skill: Skill;
+  record: RecordActivity;
+  built: boolean;
+}) {
+  const guide = practice.get(skill.name);
+  const [repos, show] = useState<Repo[]>([]),
+    [message, note] = useState(""),
+    [busy, wait] = useState(false);
+  const query = encodeURIComponent(
+    '"' +
+      skill.name +
+      '" in:name,description stars:>50 archived:false fork:false',
+  );
+  const project =
+    guide?.[0] ||
+    skill.project ||
+    "Build a small working example, document a trade-off and include a reproducible test.";
+  const question =
+    guide?.[2] ||
+    "What made " + skill.name + " a better fit than the alternatives?";
+  async function search() {
+    wait(true);
+    note("");
+    try {
+      const r = await fetch(
+        "https://api.github.com/search/repositories?q=" +
+          query +
+          "&sort=stars&per_page=3",
+        { signal: AbortSignal.timeout(12000) },
+      );
+      if (!r.ok) throw Error();
+      const data = await r.json();
+      show(data.items);
+      if (!data.items.length) note("No examples found for this skill.");
+    } catch {
+      note(
+        "GitHub search is unavailable or rate limited. Open the search directly instead.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <section>
+      <small>
+        {skill.track} · {skill.weight === 2 ? "Required" : "Preferred"}
+      </small>
+      <h2>{skill.name} portfolio project</h2>
+      <p>{project}</p>
+      <ol className="deliverables">
+        <li>
+          Build a working example with <b>{skill.name}</b> and publish setup
+          instructions.
+        </li>
+        <li>
+          Include one success case and a failing input. Show how to reproduce
+          each result.
+        </li>
+        <li>
+          Put a screenshot, design decision and known limitation in your README.
+        </li>
+      </ol>
+      <div className="highlight">
+        <b>Be ready to explain</b>
+        <p>{question}</p>
+      </div>
+      <div className="row">
+        <button
+          className="primary"
+          disabled={built}
+          onClick={() => record("Project", skill.name)}
+        >
+          {built ? "Project completed" : "Mark project built"}
+        </button>
+        {guide && (
+          <a href={guide[1]} target="_blank" rel="noreferrer">
+            Study guide <ExternalLink />
+          </a>
+        )}
+      </div>
+      <h3>Open-source examples</h3>
+      <p>
+        Find public projects to study. Search sends the selected skill to GitHub
+        and sorts by stars. Review the license before reuse.
+      </p>
+      <div className="row">
+        <button className="link" onClick={search} disabled={busy}>
+          {busy ? "Searching…" : "Find GitHub projects"}
+        </button>
+        <a
+          href={"https://github.com/search?type=repositories&q=" + query}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open search <ExternalLink />
+        </a>
+      </div>
+      <p role="status">{message}</p>
+      {repos.map((r) => (
+        <div className="repo-result" key={r.full_name}>
+          <a
+            href={"https://github.com/" + r.full_name}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {r.full_name} ↗
+          </a>
+          <small>★ {r.stargazers_count.toLocaleString()}</small>
+          <p>{r.description}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+export function Versions({ report }: { report: Report }) {
+  const [text, write] = useState(""),
+    [status, note] = useState(""),
+    [busy, wait] = useState(false),
+    [result, set] = useState<ReturnType<typeof compareRevision>>();
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => () => active.current?.abort(), []);
+  async function read(file: File) {
+    const ctrl = new AbortController();
+    active.current = ctrl;
+    wait(true);
+    set(undefined);
+    try {
+      const { text } = await extract(file, note, ctrl.signal);
+      write(text);
+      note("Review the extracted text before comparing.");
+    } catch (e) {
+      note(e instanceof Error ? e.message : "Could not read the file.");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <>
+      <section>
+        <h2>Compare resume versions</h2>
+        <p>
+          Check a revised resume against the same {report.skills.length}{" "}
+          requirements and priorities as your current report. The original keeps
+          your manual decisions. The revision uses automatic matching.
+        </p>
+        <label>
+          Revised resume · PDF, DOCX or TXT
+          <input
+            className="revision-file"
+            type="file"
+            disabled={busy}
+            accept=".txt,.docx,.pdf"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void read(f);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <textarea
+          className="compact"
+          aria-label="Revised resume text"
+          maxLength={50000}
+          disabled={busy}
+          value={text}
+          placeholder="Or paste your revised resume here"
+          onChange={(e) => {
+            write(e.target.value);
+            set(undefined);
+            note("");
+          }}
+        />
+        <div className="row">
+          <button
+            className="primary"
+            disabled={busy || !text.trim() || !report.skills.length}
+            onClick={() => set(compareRevision(report.skills, text))}
+          >
+            Compare versions
+          </button>
+          <button
+            disabled={busy}
+            onClick={() => {
+              write("");
+              note("");
+              set(undefined);
+            }}
+          >
+            Clear revision
+          </button>
+        </div>
+        <p role="status">{status}</p>
+        <small>
+          Text stays in this tab and clears when you leave this tool. Your
+          original report stays unchanged.
+        </small>
+      </section>
+      {result && (
+        <section>
+          <h2>Coverage change</h2>
+          <div className="stats">
+            <div>
+              <strong>{result.before}%</strong>Original
+            </div>
+            <div>
+              <strong>{result.after}%</strong>Revised
+            </div>
+            <div>
+              <strong>
+                {result.after > result.before ? "+" : ""}
+                {result.after - result.before}
+              </strong>
+              Percentage points
+            </div>
+          </div>
+          <h3>New matches · {result.gained.length}</h3>
+          {result.gained.map((s) => (
+            <details key={s.name}>
+              <summary>{s.name} · See evidence</summary>
+              <p>{s.evidence}</p>
+            </details>
+          ))}
+          <h3>Lost matches</h3>
+          <p>{result.lost.map((s) => s.name).join(", ") || "None"}</p>
+          <h3>Still missing in both</h3>
+          <p>
+            {result.missing
+              .filter((x) => !result.lost.includes(x))
+              .map((s) => s.name)
+              .join(", ") || "None"}
+          </p>
+          <small>
+            Confirm you can demonstrate each new skill before including it.
+          </small>
+        </section>
+      )}
+    </>
+  );
+}
+export function Interview({
+  report,
+  record,
+}: {
+  report: Report;
+  record: RecordActivity;
+}) {
+  const skills = [...report.skills].sort(
+    (a, b) => Number(a.matched) - Number(b.matched) || b.weight - a.weight,
+  );
+  const [skill, pick] = useState(skills[0]?.name || ""),
+    [round, step] = useState(-1),
+    [answer, type] = useState(""),
+    [submitted, submit] = useState(false);
+  const [history, add] = useState<ReturnType<typeof feedback>[]>([]);
+  const result = history[round];
+  const question =
+    round === 0
+      ? "For the " +
+        (report.title || "target") +
+        " role, describe how you used or would use " +
+        skill +
+        " to solve a concrete problem."
+      : round === 1
+        ? history[0]?.follow
+        : practice.get(skill)?.[2] ||
+          "How would you test your solution with " +
+            skill +
+            " under failure conditions?";
+  function start() {
+    add([]);
+    step(0);
+    type("");
+    submit(false);
+  }
+  if (!skills.length)
+    return (
+      <section>
+        Add a skill to your report before starting an interview.
+      </section>
+    );
+  return (
+    <section className="mock">
+      <h2>Mock interview</h2>
+      <p>
+        Three questions based on your target role, selected skill and first
+        answer. Feedback checks answer structure using text cues. Technical
+        correctness needs a human review.
+      </p>
+      {round < 0 ? (
+        <>
+          <label>
+            Focus skill
+            <select value={skill} onChange={(e) => pick(e.target.value)}>
+              {skills.map((s) => (
+                <option key={s.name} value={s.name}>
+                  {s.name} · {s.matched ? "matched" : "gap"}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="primary" onClick={start}>
+            Start mock interview
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="row">
+            <b>
+              {skill} · Question {round + 1} of 3
+            </b>
+            <button
+              onClick={() => {
+                step(-1);
+                type("");
+                add([]);
+              }}
+            >
+              Choose another skill
+            </button>
+          </div>
+          <progress max={3} value={history.length} />
+          <h3>{question}</h3>
+          <textarea
+            className="compact"
+            aria-label="Interview response"
+            placeholder="Describe the problem, your decision and how you would check the result."
+            value={answer}
+            maxLength={4000}
+            disabled={submitted}
+            onChange={(e) => type(e.target.value)}
+          />
+          {!submitted ? (
+            <>
+              <small>Write at least 20 characters.</small>
+              <button
+                className="primary"
+                disabled={answer.trim().length < 20}
+                onClick={() => {
+                  add([...history, feedback(answer, skill)]);
+                  submit(true);
+                  if (round === 2) record("Mock interview", skill);
+                }}
+              >
+                Review my answer
+              </button>
+            </>
+          ) : (
+            <>
+              <h3>Answer feedback</h3>
+              {result.checks.map((c) => (
+                <p key={c.name}>
+                  <b>{c.name}</b> · {c.pass ? "Cue detected" : c.tip}
+                </p>
+              ))}
+              {round < 2 ? (
+                <button
+                  className="primary"
+                  onClick={() => {
+                    step(round + 1);
+                    type("");
+                    submit(false);
+                  }}
+                >
+                  Next question
+                </button>
+              ) : (
+                <>
+                  <div className="highlight">
+                    <b>
+                      <CheckCircle2 size={16} /> Interview complete
+                    </b>
+                    <p>
+                      For the next round, work on{" "}
+                      {result.checks
+                        .map((c, i) => ({
+                          name: c.name,
+                          hits: history.filter((h) => h.checks[i].pass).length,
+                        }))
+                        .sort((a, b) => a.hits - b.hits)[0]
+                        .name.toLowerCase()}
+                      . Keep your answer grounded in actual results.
+                    </p>
+                    {history.map((h, i) => (
+                      <p key={i}>
+                        Question {i + 1} ·{" "}
+                        {h.checks.filter((c) => c.pass).length}/4 cues detected
+                      </p>
+                    ))}
+                  </div>
+                  <button onClick={start}>Practice again</button>
+                </>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

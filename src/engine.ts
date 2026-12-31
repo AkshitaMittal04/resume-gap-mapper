@@ -171,6 +171,16 @@ export function excludedSkills(
   return rejected;
 }
 
+export function matchRevision(
+  text: string,
+  requirements: Pick<Skill, "name" | "aliases">[],
+) {
+  const passages = evidencePassages(text);
+  return requirements.map((s) => {
+    const expressions = (s.aliases?.length ? s.aliases : [s.name]).map(pattern);
+    return passages.find((line) => expressions.some((p) => p.test(line))) || "";
+  });
+}
 export function analyze(resume: string, job: string, extra: string[] = []) {
   const jd = lines(job),
     cv = evidencePassages(resume);

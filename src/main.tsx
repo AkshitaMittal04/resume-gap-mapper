@@ -6,6 +6,8 @@ import {
   CircleUserRound,
   CircleHelp,
   ArrowLeft,
+  Download,
+  LayoutDashboard,
   Printer,
   Check,
   Trash2,
@@ -28,6 +30,10 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
 import "./style.css";
 
+import { Hub, type Sample } from "./Hub";
+import { useShelf } from "./Organizer";
+import { day, type Application, type Activity } from "./career";
+import "./hub.css";
 type Step = {
   name: string;
   start: number;
@@ -93,7 +99,9 @@ function App() {
         ? "saved"
         : demo
           ? "report"
-          : "input",
+          : new URLSearchParams(location.search).get("hub") === "market"
+            ? "hub"
+            : "input",
     ),
     [activeId, activate] = useState(demo?.id ?? ""),
     [history, list] = useState(read);
@@ -102,6 +110,24 @@ function App() {
     [extra, type] = useState(""),
     [filter, choose] = useState("All"),
     [busy, wait] = useState(false);
+  const apps = useShelf<Application>("rgm-applications-v1");
+  const activity = useShelf<Activity>("rgm-activity-v1");
+  const [tab, chooseTab] = useState(0),
+    [market, setMarket] = useState<Sample>(),
+    [downloading, download] = useState(false);
+  function record(kind: string, skill: string) {
+    const date = day();
+    if (
+      !activity.items.some(
+        (x) => x.kind === kind && x.skill === skill && x.date === date,
+      )
+    )
+      activity.save([{ kind, skill, date }, ...activity.items]);
+  }
+  function openHub(index: number) {
+    chooseTab(index);
+    go("hub");
+  }
   const help = useRef<HTMLDialogElement>(null);
   const { skills, hours, steps, done } = r;
   const gaps = skills.filter((x) => !x.matched);
@@ -143,6 +169,7 @@ function App() {
       "Resume Gap Mapper · " +
       ({
         input: "Analyze",
+        hub: "Career hub",
         report: "Skill report",
         plan: "Roadmap",
         saved: "Saved reports",
@@ -198,6 +225,13 @@ function App() {
             Resume Gap Mapper
           </button>
           <button
+            title="Career hub"
+            aria-label="Career hub"
+            onClick={() => openHub(0)}
+          >
+            <LayoutDashboard /> Career hub
+          </button>
+          <button
             aria-label="Saved reports"
             title="Saved reports"
             onClick={() => go("saved")}
@@ -227,8 +261,38 @@ function App() {
         </nav>
       </header>
       <main>
-        {page === "input" ? (
+        {page === "hub" ? (
+          <Hub
+            report={r}
+            tab={tab}
+            change={openHub}
+            back={go}
+            apps={apps}
+            activity={activity}
+            record={record}
+            sample={market}
+            setSample={setMarket}
+            useJob={(j) => {
+              if (
+                jd &&
+                !confirm("Replace the job description in the analyzer?")
+              )
+                return;
+              setJd(
+                (j.title + " · " + j.company + "\n" + j.description).slice(
+                  0,
+                  50000,
+                ),
+              );
+              go("input");
+              requestAnimationFrame(() =>
+                document.getElementById("analyzer")?.scrollIntoView(),
+              );
+            }}
+          />
+        ) : page === "input" ? (
           <Input
+            openMarket={() => openHub(0)}
             {...{ cv, jd, setCv, setJd }}
             run={() => {
               const id = crypto.randomUUID();
@@ -323,6 +387,26 @@ function App() {
               <button onClick={() => go("input")}>
                 <ArrowLeft /> Analyzer
               </button>
+              <button
+                disabled={downloading}
+                onClick={async () => {
+                  download(true);
+                  notify("");
+                  try {
+                    const { downloadReport } = await import("./download");
+                    await downloadReport(r);
+                  } catch {
+                    notify(
+                      "Could not download the report. Use Print / PDF instead.",
+                    );
+                  } finally {
+                    download(false);
+                  }
+                }}
+              >
+                <Download />
+                {downloading ? "Preparing…" : "Download PDF"}
+              </button>
               <button onClick={() => print()}>
                 <Printer /> Print / PDF
               </button>
@@ -377,6 +461,19 @@ function App() {
                 <Map /> Learning roadmap
               </button>
             </div>
+            <div className="hub-shortcuts">
+              <span>Career hub</span>
+              {[
+                "GitHub projects",
+                "Mock interview",
+                "Resume versions",
+                "Market trends",
+              ].map((name, i) => (
+                <button key={name} onClick={() => openHub(i === 3 ? 0 : i + 3)}>
+                  {name}
+                </button>
+              ))}
+            </div>
             {page === "signals" ? (
               <Signals
                 cv={activeId === r.id ? cv : ""}
@@ -404,9 +501,10 @@ function App() {
               <Practice
                 skills={skills}
                 levels={r.levels || {}}
-                onLevel={(name, value) =>
-                  update({ levels: { ...r.levels, [name]: value }, steps: [] })
-                }
+                onLevel={(name, value) => {
+                  record("Assessment", name);
+                  update({ levels: { ...r.levels, [name]: value }, steps: [] });
+                }}
               />
             ) : page === "report" ? (
               <>
@@ -657,13 +755,15 @@ function App() {
                         <input
                           type="checkbox"
                           checked={done.includes(s.name)}
-                          onChange={() =>
+                          onChange={() => {
+                            if (!done.includes(s.name))
+                              record("Milestone", s.name);
                             update({
                               done: done.includes(s.name)
                                 ? done.filter((n) => n !== s.name)
                                 : [...done, s.name],
-                            })
-                          }
+                            });
+                          }}
                         />{" "}
                         Completed
                       </label>

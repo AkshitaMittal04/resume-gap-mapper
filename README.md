@@ -8,6 +8,22 @@ Compare a resume with up to 20 jobs, investigate missing evidence and choose whi
 
 [![Resume Gap Mapper showing a sample Frontend Engineer skill report and resume comparison form](docs/analyzer.png)](https://resume-gap-mapper.vercel.app/?demo=1)
 
+## Career hub
+
+[Explore the job market](https://resume-gap-mapper.vercel.app/?hub=market) or [start with a sample report](https://resume-gap-mapper.vercel.app/?demo=1).
+
+![Career hub displaying skill frequencies for 18 engineering jobs at six employers](docs/market.png)
+
+1. **Market intelligence** — Choose a title, location and employer, then select **Analyze market**. The dashboard samples up to three recently updated matching postings per Greenhouse board across six employers, or up to twelve from one board. Each posting contributes at most one count per skill. Click a skill to audit its sources. Mentions can include optional qualifications or company background. This sample cannot estimate the whole market.
+2. **Application tracker** — Open a posting and choose **Track application** to manage its stage, notes and deadline, or **Use in analyzer** to compare it with a resume.
+3. **GitHub projects** — Turn a skill gap into a build brief. Search public repositories for examples on demand. GitHub rate limits can affect results.
+4. **Mock interview** — Rehearse three prompts. A rule-based coach checks for context, personal action, trade-offs and evidence. Follow-ups target missing cues. Technical correctness requires human review.
+5. **Resume versions** — Compare a revision with the same weighted requirements. Review newly supported skills and evidence lost during editing.
+6. **Learning progress** — Check weekly activity and achievements. Weeks start on Monday. Applications and activity stay in this browser, independent of account sync.
+7. **PDF report** — Select **Download PDF** from a report to export a readable summary and learning plan without including raw documents.
+
+Run `npm run test:browser` after building and installing Playwright Chromium. The career hub suite uses deterministic responses by default and reads the exported PDF back to check its contents. Set `LIVE_FEEDS=1` to exercise public sources.
+
 ## A one-minute walkthrough
 
 Start with a question. **If I have 12 hours to study for three roles, which skills should I prioritize?**

@@ -121,12 +121,14 @@ function Intro() {
   );
 }
 export function Input({
+  openMarket,
   cv,
   jd,
   setCv,
   setJd,
   run,
 }: {
+  openMarket: () => void;
   cv: string;
   jd: string;
   setCv: (x: string) => void;
@@ -441,6 +443,18 @@ export function Input({
       <p className="privacy">
         <ShieldCheck /> Your documents stay in this browser. No sign-in needed.
       </p>
+      <div className="market-invite">
+        <div>
+          <b>Still deciding which skills to learn?</b>
+          <p>
+            See which skills appear across current job postings from six
+            employers.
+          </p>
+        </div>
+        <button className="link" onClick={openMarket}>
+          Explore market trends <ArrowRight />
+        </button>
+      </div>
       <div className="benefits">
         <h2>Put your skill report to work</h2>
         <div>
