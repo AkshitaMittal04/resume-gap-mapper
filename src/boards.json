@@ -1,0 +1,8 @@
+{
+  "stripe": "Stripe",
+  "cloudflare": "Cloudflare",
+  "datadog": "Datadog",
+  "mongodb": "MongoDB",
+  "figma": "Figma",
+  "coinbase": "Coinbase"
+}

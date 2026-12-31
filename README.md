@@ -16,6 +16,12 @@ Compare a resume with up to 20 jobs, investigate missing evidence and choose whi
 4. In **Skill tree & practice**, choose TypeScript, answer both questions, arrange the lines of a code challenge and rehearse a technical explanation. Rebuild the learning roadmap and change weekly availability. The challenge checks statement order without executing submitted code.
 5. Under **Saved reports**, save progress locally or create an account and sync the current snapshot. Guest use requires no account.
 
+## Import a current job
+
+Choose **Find jobs**, select an employer, then filter openings by title or location. Preview the skills detected, check the employer's posting and choose **Use this job** to import editable text. A pasted description works for any other company.
+
+The server reads six companies' public [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html) feeds. It sends only the selected board and job ID upstream. Title and location filters run locally. The service caches results for up to ten minutes and may serve stale results briefly during refresh. Listings can close at any time. The app detects skills using its catalog and the words in the posting. The employer does not supply a verified list of required skills.
+
 ## Technical decisions
 
 - **Matching.** The 172-skill alias catalog supplies deterministic matches. The optional [quantized MiniLM model](https://huggingface.co/Xenova/all-MiniLM-L6-v2) runs in the browser via Transformers.js and ONNX Runtime. It mean-pools normalized embeddings, compares up to 48 passages of 240 characters each and surfaces cosine scores of at least 0.32. Related tools and semantic hints require confirmation. The model download is about 23 MB plus the runtime.

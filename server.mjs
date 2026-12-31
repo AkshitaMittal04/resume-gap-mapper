@@ -1,4 +1,5 @@
 import express from "express";
+import jobs from "./api/jobs.js";
 import { practice } from "./src/practice.mjs";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
@@ -32,6 +33,7 @@ app.use(
   rateLimit({ limit: 120, windowMs: 60000 }),
   express.json({ limit: "64kb" }),
 );
+app.get("/api/jobs", jobs);
 const input = z
   .object({
     hours: z.number().int().min(1).max(40),

@@ -1,3 +1,4 @@
+import { JobPicker } from "./JobPicker";
 import { useRef, useState } from "react";
 import {
   FileText,
@@ -31,6 +32,7 @@ export function Input({
     [error, warn] = useState(""),
     [busy, loading] = useState(false),
     [drag, hover] = useState(false);
+  const [browsing, browse] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const active = useRef<AbortController | null>(null);
   const [progress, report] = useState("");
@@ -208,6 +210,9 @@ export function Input({
               <BriefcaseBusiness />
             </span>
             <h2>Job description</h2>
+            <button className="link" onClick={() => browse(true)}>
+              Find jobs
+            </button>
             {jd && (
               <button className="link" onClick={() => setJd("")}>
                 Clear
@@ -226,6 +231,18 @@ export function Input({
           </div>
         </section>
       </div>
+      {browsing && (
+        <JobPicker
+          replace={!!jd}
+          onUse={(text) => {
+            browse(false);
+            if (text) {
+              setJd(text);
+              warn("");
+            }
+          }}
+        />
+      )}
       {error && <p role="alert">{error}</p>}
       <div className="actions">
         <button
