@@ -433,3 +433,89 @@ a:focus-visible {
     display: none;
   }
 }
+.job-sources {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+.job-sources button {
+  flex: 1;
+  border: 1px solid #cfdfda;
+  background: #fff;
+  border-radius: 10px;
+  color: var(--teal);
+  padding: 11px 6px;
+  gap: 6px;
+}
+.job-sources button:first-child {
+  background: var(--teal);
+  color: white;
+}
+.job-sources button:hover {
+  filter: brightness(0.96);
+}
+.job-entry label {
+  font-size: 13px;
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.job-entry textarea {
+  height: 182px;
+  padding: 12px 14px 36px;
+}
+.hours-box {
+  background: linear-gradient(125deg, #fff, #eefaf4);
+}
+.hours-box .row {
+  flex-wrap: wrap;
+}
+.hours-control label,
+.study-pick {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.hours-control input {
+  width: 100%;
+  margin: 12px 0 0;
+  accent-color: var(--teal);
+}
+.hours-control b,
+.impact b,
+.study-pick b {
+  color: var(--teal);
+}
+.study-pick {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  flex-wrap: wrap;
+}
+.study-pick strong {
+  overflow-wrap: anywhere;
+}
+.study-pick span {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.hours-box details {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.hours-box summary {
+  cursor: pointer;
+}
+@media (max-width: 550px) {
+  .job-sources button {
+    font-size: 12px;
+  }
+  .study-pick span {
+    order: 3;
+    width: 100%;
+  }
+  .job-entry textarea {
+    height: 168px;
+  }
+}

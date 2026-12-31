@@ -8,7 +8,15 @@ Compare a resume with up to 20 jobs, investigate missing evidence and choose whi
 
 [![Resume Gap Mapper showing a sample Frontend Engineer skill report and resume comparison form](docs/analyzer.png)](https://resume-gap-mapper.vercel.app/?demo=1)
 
-## Demo in 90 seconds
+## A one-minute walkthrough
+
+Start with a question. **If I have 12 hours to study for three roles, which skills should I prioritize?**
+
+1. Open the [sample report](https://resume-gap-mapper.vercel.app/?demo=1). Explain why seven matches out of eleven yield 74% weighted coverage. Required skills count twice.
+2. Click **Compare roles**. The demo includes three example descriptions. Change the study budget from 12 hours to 8, then select **Show impact on each role**. The planner counts practice for a shared skill only once.
+3. Click **Find another job** and import a real opening. Discuss how the new requirements change the recommendations. Projections never grant credit on the original resume.
+
+## Explore the other tools
 
 1. Open the [sample report](https://resume-gap-mapper.vercel.app/?demo=1) without an account. Expand a skill to inspect its source.
 2. In **Evidence lab**, run MiniLM and inspect `AkshitaMittal04/resume-gap-mapper`. Follow a source link. Only confirm experience you can explain. Edit a bullet using a measured outcome.
@@ -23,6 +31,10 @@ Choose **Find jobs**, select an employer, then filter openings by title or locat
 The server reads six companies' public [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html) feeds. It sends only the selected board and job ID upstream. Title and location filters run locally. The service caches results for up to ten minutes and may serve stale results briefly during refresh. Listings can close at any time. The app detects skills using its catalog and the words in the posting. The employer does not supply a verified list of required skills.
 
 ![Multi-role skill coverage simulator](docs/comparison.png)
+
+## Choose skills for a study budget
+
+In **Compare roles**, use **Find another job** or add descriptions from text and files. Set a study budget from 2 to 40 hours. Each missing skill costs one estimated practice block across all roles. The planner uses 0/1 knapsack dynamic programming to maximize the average weighted coverage gain across nonempty roles, with equal weight per role and no 90% cap. Unlike the separate skill-count optimizer, this objective is additive. [Tests](test/hours.mjs) check the results against exhaustive search on a small fixture. The projection leaves the evidence and original scores intact.
 
 ## Technical decisions
 

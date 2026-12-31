@@ -138,17 +138,20 @@ export function Input({
     [busy, loading] = useState(false),
     [drag, hover] = useState(false);
   const [browsing, browse] = useState(false);
+  const jobFile = useRef<HTMLInputElement>(null);
+  const [readingJob, reading] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const active = useRef<AbortController | null>(null);
   const [progress, report] = useState("");
   const [scans, setScans] = useState(0);
-  async function upload(file?: File) {
+  async function upload(file?: File, job = false) {
     if (!file || busy) return;
     warn("");
     const controller = new AbortController();
     active.current = controller;
     report("Reading file…");
-    setScans(0);
+    if (!job) setScans(0);
+    reading(job);
     loading(true);
     try {
       const result = await extract(
@@ -159,6 +162,10 @@ export function Input({
         controller.signal,
       );
       if (controller.signal.aborted) return;
+      if (job) {
+        setJd(result.text);
+        return;
+      }
       setCv(result.text);
       setScans(result.scanned);
       mode(true);
@@ -170,7 +177,10 @@ export function Input({
           : "Cannot read this file. Try pasting plain text.",
       );
     } finally {
-      if (active.current === controller) loading(false);
+      if (active.current === controller) {
+        loading(false);
+        reading(false);
+      }
     }
   }
   return (
@@ -201,6 +211,7 @@ export function Input({
           </div>
           <input
             hidden
+            aria-label="Resume file"
             ref={picker}
             type="file"
             accept=".pdf,.docx,.txt"
@@ -269,7 +280,7 @@ export function Input({
               </svg>
               <strong>
                 <span role="status">
-                  {busy ? progress : "Drop your resume here"}
+                  {busy && !readingJob ? progress : "Drop your resume here"}
                 </span>
               </strong>
               {!busy && (
@@ -281,7 +292,7 @@ export function Input({
               <small>English scans supported · On-device OCR</small>
             </button>
           )}
-          {busy && (
+          {busy && !readingJob && (
             <button
               className="link"
               onClick={() => {
@@ -307,24 +318,67 @@ export function Input({
               <BriefcaseBusiness />
             </span>
             <h2>Job description</h2>
-            <button className="link" onClick={() => browse(true)}>
-              <Search /> Find jobs
-            </button>
+
             {jd && (
-              <button className="link" onClick={() => setJd("")}>
+              <button
+                className="link"
+                disabled={busy}
+                onClick={() => setJd("")}
+              >
                 Clear
               </button>
             )}
           </div>
-          <div className="field">
+          <div className="job-sources">
+            <button disabled={busy} onClick={() => browse(true)}>
+              <Search /> Find jobs
+            </button>
+            <button disabled={busy} onClick={() => jobFile.current?.click()}>
+              <Upload /> {jd ? "Replace from file" : "Upload job file"}
+            </button>
+            <input
+              hidden
+              ref={jobFile}
+              aria-label="Job file"
+              type="file"
+              accept=".pdf,.docx,.txt"
+              onChange={(e) => {
+                void upload(e.target.files?.[0], true);
+                e.target.value = "";
+              }}
+            />
+          </div>
+          {readingJob && busy && (
+            <button
+              className="link"
+              onClick={() => {
+                active.current?.abort();
+                active.current = null;
+                loading(false);
+                reading(false);
+              }}
+            >
+              Cancel job upload
+            </button>
+          )}
+          <div className="field job-entry">
+            <label htmlFor="job-text">
+              {jd ? "Edit job description" : "Or paste a job description below"}
+            </label>
             <textarea
+              id="job-text"
+              disabled={readingJob && busy}
               aria-label="Job description"
               value={jd}
               maxLength={50000}
-              placeholder="Paste a job description or choose Find jobs to import a live opening. Include required and preferred skills for a more useful comparison."
+              placeholder="Copy the title, responsibilities and qualifications from a careers page, LinkedIn or a recruiter’s email."
               onChange={(e) => setJd(e.target.value)}
             />
-            <small>{jd.length.toLocaleString()} characters</small>
+            <small>
+              {busy && readingJob
+                ? progress
+                : jd.length.toLocaleString() + " characters"}
+            </small>
           </div>
         </section>
       </div>

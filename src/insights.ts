@@ -27,6 +27,74 @@ export function projected(role: Role, picks: string[]) {
     })),
   );
 }
+
+// Each candidate is paid for once across roles. Normalize gains per posting so
+// a long job description doesn't dominate the objective.
+export function planHours(
+  roles: Role[],
+  hours: number,
+  levels: Record<string, number> = {},
+) {
+  const jobs = roles.filter((r) => r.skills.length);
+  const items = new Map<
+    string,
+    {
+      name: string;
+      hours: number;
+      gain: number;
+      roles: number;
+      required: number;
+    }
+  >();
+  for (const job of jobs) {
+    const total = job.skills.reduce((n, s) => n + s.weight, 0);
+    for (const skill of job.skills) {
+      if (skill.matched) continue;
+      const { name, weight } = skill;
+      const row = items.get(name) ?? {
+        name,
+        hours: 0,
+        gain: 0,
+        roles: 0,
+        required: 0,
+      };
+      const level = Object.hasOwn(levels, name) ? levels[name] : undefined;
+      row.hours = Math.max(
+        row.hours,
+        (weight === 2 ? 8 : 4) * (level === 0 ? 1.5 : level === 2 ? 0.5 : 1),
+      );
+      row.roles++;
+      row.required += Number(weight === 2);
+      row.gain += (100 * weight) / total / jobs.length;
+      items.set(name, row);
+    }
+  }
+  const capacity = Math.max(0, Math.min(80, Math.floor(hours) || 0));
+  const best = Array.from({ length: capacity + 1 }, () => ({
+    gain: 0,
+    used: 0,
+    names: [] as string[],
+  }));
+  for (const item of items.values()) {
+    for (let h = capacity; h >= item.hours; h--) {
+      const prev = best[h - item.hours],
+        gain = prev.gain + item.gain,
+        used = prev.used + item.hours;
+      if (
+        gain > best[h].gain + 1e-8 ||
+        (Math.abs(gain - best[h].gain) < 1e-8 && used < best[h].used)
+      )
+        best[h] = { gain, used, names: [...prev.names, item.name] };
+    }
+  }
+  const result = best[capacity];
+  return {
+    ...result,
+    items: result.names
+      .map((n) => items.get(n)!)
+      .sort((a, b) => b.gain - a.gain),
+  };
+}
 // Maximize combined normalized coverage up to the target for each role.
 // Recompute marginal gain after each choice so already-covered roles stop contributing.
 export function optimize(roles: Role[], limit: number, target = 90) {

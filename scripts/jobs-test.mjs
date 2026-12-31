@@ -35,6 +35,19 @@ try {
     );
   await p.getByRole("button", { name: "Analyze skill gaps" }).click();
   await p.getByText("Weighted skill coverage").waitFor();
+  await p.getByRole("button", { name: "Compare roles" }).click();
+  await p.getByRole("button", { name: "+ Find another job" }).click();
+  await p.getByLabel("Employer").selectOption("cloudflare");
+  await p.getByLabel("Search jobs").fill("engineer");
+  await p.locator(".job-list button").first().click();
+  await p.getByRole("button", { name: "Add this job to comparison" }).click();
+  await p.locator(".projection").nth(1).waitFor();
+  assert.ok(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  );
+  console.log("PASS: second live job in the study budget planner");
   console.log(
     "PASS: mobile job search, preview, import and skill report for",
     title,

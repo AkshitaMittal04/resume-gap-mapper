@@ -21,7 +21,7 @@ import { Signals } from "./Evidence";
 import { Compare } from "./Compare";
 import { Practice, type Levels } from "./Practice.tsx";
 import { Cloud } from "./Cloud";
-import type { Role } from "./insights";
+import { roleFrom, type Role } from "./insights";
 import "./workspace.css";
 import { analyze, score, type Skill } from "./engine";
 import "@fontsource-variable/inter";
@@ -74,6 +74,16 @@ function App() {
       id: crypto.randomUUID(),
       title: sample[1].split("\n")[0],
       skills: analyze(sample[0], sample[1]),
+      roles: [
+        roleFrom(
+          sample[0],
+          "Sample · UI Engineer\nRequired: React, TypeScript, CSS, Playwright\nPreferred: Figma",
+        ),
+        roleFrom(
+          sample[0],
+          "Sample · Full Stack Developer\nRequired: TypeScript, React, Node.js, SQL\nPreferred: Docker, CI/CD",
+        ),
+      ],
     };
   });
   const [cv, setCv] = useState(demo ? sample[0] : ""),
@@ -383,6 +393,7 @@ function App() {
               />
             ) : page === "compare" ? (
               <Compare
+                levels={r.levels}
                 title={r.title}
                 skills={skills}
                 cv={activeId === r.id ? cv : ""}

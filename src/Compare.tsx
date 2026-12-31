@@ -1,14 +1,18 @@
+import { JobPicker } from "./JobPicker";
+import { planHours } from "./insights";
 import { useState } from "react";
 import { extract } from "./read";
 import { roleFrom, projected, optimize, type Role } from "./insights";
 import { type Skill } from "./engine";
 export function Compare({
+  levels,
   cv,
   skills,
   title,
   roles,
   save,
 }: {
+  levels?: Record<string, number>;
   cv: string;
   skills: Skill[];
   title: string;
@@ -20,6 +24,10 @@ export function Compare({
     [budget, limit] = useState(3),
     [picks, select] = useState<string[]>([]);
   const jobs = [{ title, skills }, ...roles];
+  const [hours, setHours] = useState(12);
+  const [browse, setBrowse] = useState(false);
+  const [issue, setIssue] = useState("");
+  const plan = planHours(jobs, hours, levels);
   const [reading, setReading] = useState(false);
   async function importJobs(files: File[]) {
     if (files.length + jobs.length > 20)
@@ -55,7 +63,121 @@ export function Compare({
     jobs.filter((r) => r.skills.some((s) => s.name === n && !s.matched)).length;
   return (
     <>
-      <section>
+      <section className="hours-box">
+        <div className="row">
+          <h2>Where should I spend my time?</h2>
+          {cv && (
+            <button
+              className="link"
+              disabled={jobs.length >= 20 || reading}
+              onClick={() => setBrowse(true)}
+            >
+              + Find another job
+            </button>
+          )}
+        </div>
+        <p>
+          Choose how many hours you can study. See which missing skills would
+          raise average coverage the most across{" "}
+          {jobs.length === 1 ? "this role" : jobs.length + " roles"}.
+        </p>
+        {browse && (
+          <JobPicker
+            compare
+            replace={false}
+            onUse={(text) => {
+              setBrowse(false);
+              if (!text) return;
+              const role = roleFrom(cv, text);
+              if (!role.skills.length)
+                return setIssue("No skills detected in that posting.");
+              if (
+                jobs.some(
+                  (j) =>
+                    j.title.slice(0, 55) === role.title.slice(0, 55) &&
+                    j.skills.length === role.skills.length &&
+                    j.skills.every(
+                      (s, i) =>
+                        s.name === role.skills[i].name &&
+                        s.weight === role.skills[i].weight,
+                    ),
+                )
+              )
+                return setIssue("That role is already in your comparison.");
+              save([...roles, role]);
+              select([]);
+              setIssue("");
+            }}
+          />
+        )}
+        {issue && <p role="alert">{issue}</p>}
+        <div className="hours-control">
+          <label htmlFor="effort">
+            Study budget <b>{hours} hours</b>
+          </label>
+          <input
+            type="range"
+            min={2}
+            max={40}
+            step={2}
+            id="effort"
+            value={hours}
+            onChange={(e) => {
+              setHours(+e.target.value);
+              select([]);
+            }}
+          />
+        </div>
+        <div aria-live="polite">
+          {plan.items.length ? (
+            <>
+              <p className="impact">
+                <b>+{plan.gain.toFixed(1)} percentage points</b> in projected
+                average coverage · {plan.used} hours of practice
+              </p>
+              {plan.items.map((s) => (
+                <div key={s.name} className="study-pick">
+                  <strong>{s.name}</strong>
+                  <span>
+                    Gap in {s.roles}/{jobs.length} roles · Required in{" "}
+                    {s.required}
+                  </span>
+                  <b>{s.hours} h</b>
+                </div>
+              ))}
+            </>
+          ) : (
+            <p>
+              {names.length
+                ? "Increase the budget to fit a practice block."
+                : "No gaps to prioritize."}
+            </p>
+          )}
+        </div>
+        {!!plan.items.length && (
+          <button
+            className="link"
+            onClick={() => {
+              select(plan.names);
+              document.getElementById("compare-impact")?.scrollIntoView();
+            }}
+          >
+            Show impact on each role ↓
+          </button>
+        )}
+        <details>
+          <summary>How the estimate works</summary>
+          <p>
+            A skill costs 8 hours if required anywhere it’s missing, otherwise
+            4. Practice results adjust these estimates. The planner tests
+            combinations within your budget and counts each skill once. Each job
+            with detected skills has equal influence. Prerequisites and time to
+            mastery vary. The estimate assumes you can later demonstrate the
+            selected skills.
+          </p>
+        </details>
+      </section>
+      <section id="compare-impact">
         <h2>What if you learned…</h2>
         <p>
           Explore the change in weighted coverage without modifying your

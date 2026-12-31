@@ -13,9 +13,11 @@ type Posting = Job & { description: string };
 export function JobPicker({
   onUse,
   replace,
+  compare = false,
 }: {
   onUse: (value: string) => void;
   replace: boolean;
+  compare?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [company, setCompany] = useState("stripe"),
@@ -154,7 +156,11 @@ export function JobPicker({
             <small>Only the first 50,000 characters can be imported.</small>
           )}
           <button className="primary" onClick={() => onUse(text)}>
-            {replace ? "Replace current description" : "Use this job"}
+            {compare
+              ? "Add this job to comparison"
+              : replace
+                ? "Replace current description"
+                : "Use this job"}
           </button>
         </div>
       ) : (

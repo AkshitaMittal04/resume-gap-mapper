@@ -42,7 +42,7 @@ try {
     await page.screenshot({ path: "docs/analyzer.png", fullPage: true });
   }
   await page
-    .locator("input[type=file]")
+    .getByLabel("Resume file")
     .setInputFiles({ name: "mixed.pdf", mimeType: "application/pdf", buffer });
   await page
     .getByText(/OCR recovered|No text detected|Cannot read/)

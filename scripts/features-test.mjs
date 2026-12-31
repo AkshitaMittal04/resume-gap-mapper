@@ -41,6 +41,19 @@ try {
     null,
   );
   await p.goto(home);
+  await p
+    .getByLabel("Job file", { exact: true })
+    .setInputFiles({
+      name: "job.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(
+        "Platform Engineer with SQL, Python, Docker and Kubernetes",
+      ),
+    });
+  await p.waitForFunction(() =>
+    document.querySelector("#job-text").value.includes("Kubernetes"),
+  );
+  await click("Clear");
   await click("Try an example");
   await click("Analyze skill gaps");
   await click("Compare roles");
@@ -50,6 +63,9 @@ try {
       "Cloud developer\nDocker, TypeScript, SQL\n---\nData analyst\nSQL, Python",
     );
   await click("+ Add to comparison");
+  await p.locator("#effort").fill("16");
+  await click("Show impact on each role ↓");
+  await p.getByText(/Selected ·/).waitFor();
   await click("Optimize choices");
   await p.getByText(/Selected ·/).waitFor();
   if (process.env.SCREENSHOTS)
