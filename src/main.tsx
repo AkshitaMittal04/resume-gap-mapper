@@ -626,6 +626,11 @@ function App() {
         )}
         {message && <p role="alert">{message}</p>}
       </main>
+      <footer style={{ textAlign: "center", padding: "1rem 0 2rem" }}>
+        <a href="/privacy.html" style={{ color: "#096f61" }}>
+          Privacy policy
+        </a>
+      </footer>
       <dialog ref={help}>
         <div className="row">
           <h2>How it works</h2>
