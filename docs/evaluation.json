@@ -10,15 +10,15 @@
     },
     "review": {
       "tp": 12,
-      "fp": 2,
+      "fp": 0,
       "fn": 0,
-      "precision": 0.8571428571428571,
+      "precision": 1,
       "recall": 1,
-      "f1": 0.9230769230769231
+      "f1": 1
     },
     "batch24Ms": {
-      "p50": 5.36669999999981,
-      "p95": 8.700599999999895
+      "p50": 3.5755000000000337,
+      "p95": 4.955299999999966
     }
   },
   "rows": [
@@ -75,7 +75,7 @@
       "text": "Mentored junior engineers and managed a team",
       "label": 1,
       "exact": false,
-      "cosine": 0.7993,
+      "cosine": 0.7089,
       "review": true
     },
     {
@@ -203,16 +203,16 @@
       "text": "No experience with Docker",
       "label": 0,
       "exact": false,
-      "cosine": 0.5394,
-      "review": true
+      "cosine": null,
+      "review": false
     },
     {
       "name": "SQL",
       "text": "Interested in learning SQL next year",
       "label": 0,
       "exact": false,
-      "cosine": 0.3794,
-      "review": true
+      "cosine": null,
+      "review": false
     }
   ]
 }

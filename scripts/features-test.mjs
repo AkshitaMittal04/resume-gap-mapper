@@ -83,6 +83,31 @@ try {
       tab,
     );
   }
+  await p.goto(
+    process.env.TEST_SITE || "http://127.0.0.1:" + server.address().port,
+  );
+  await click("Paste text");
+  await p
+    .getByLabel("Resume", { exact: true })
+    .fill(
+      "No experience with Docker. Interested in learning SQL next year. Presented quarterly results to nontechnical teams.",
+    );
+  await p
+    .getByLabel("Job description")
+    .fill("Required skills: Docker, SQL, Communication");
+  await click("Analyze skill gaps");
+  await click("Evidence lab");
+  await click("Find semantic matches");
+  await p.getByText(/Compared up to/).waitFor({ timeout: 90000 });
+  const suggestions = await p.locator("article b").allTextContents();
+  assert.ok(
+    suggestions.some((title) => title.startsWith("Communication ·")),
+    JSON.stringify(suggestions),
+  );
+  assert.ok(!suggestions.some((title) => /^(Docker|SQL) ·/.test(title)));
+  console.log(
+    "PASS: real semantic suggestions retain evidence and exclude disclaimed and planned skills",
+  );
   console.log(
     "PASS: comparison, graph, assessment, semantic inference, mobile layouts",
   );

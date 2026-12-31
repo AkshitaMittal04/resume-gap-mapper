@@ -57,6 +57,13 @@ export function makeHandler(auth, mailEnabled, socialProviders) {
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify(value));
     };
+    if (
+      !auth &&
+      !process.env.VERCEL &&
+      req.method === "GET" &&
+      new URL(req.url, origin).searchParams.get("op") === "list"
+    )
+      return send(200, { localOnly: true, user: null });
     if (!auth)
       return send(503, {
         message: "Cloud storage is unavailable in this environment.",

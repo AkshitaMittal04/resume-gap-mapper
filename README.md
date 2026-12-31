@@ -30,9 +30,9 @@ Run `npm run evaluate` after building. [The full 24-pair dataset and results](do
 | Candidate retrieval | Precision | Recall | F1 |
 | --- | ---: | ---: | ---: |
 | Alias rules with limited negation handling | 100% | 33.3% | 0.50 |
-| Rules plus MiniLM review candidates | 85.7% | 100% | 0.923 |
+| Rules plus MiniLM review candidates | 100% | 100% | 1.000 |
 
-The semantic pass recovered eight additional positives and suggested two false positives. Users must confirm suggestions. The timing data measures batches of 24 rule-based comparisons only, excluding model inference, OCR and networking.
+The combined review workflow recovered eight additional positives. Filtering plans and explicit disclaimers before embedding removed two previous false suggestions on this same 24-pair development set. These results describe the included examples only. They do not predict performance on new resumes. A null cosine means the passage was excluded. Users still confirm suggestions. Timings cover rule-based comparisons only.
 
 | Review coverage | Practice the missing skills |
 | --- | --- |
@@ -82,6 +82,8 @@ npm start
 Open http://localhost:3000. For hot reload, keep the server running and use `npm run dev` in a second terminal. Vite proxies API requests to port 3000.
 
 ### Optional cloud setup
+
+For local development, `npm start` and `npm run migrate` load an optional, git-ignored `.env.local` file. Without account configuration, the local app supports browser-only reports. Use a separate development database for cloud tests.
 
 Set server-only `DATABASE_URL` (PostgreSQL), `BETTER_AUTH_SECRET` (a random secret) and `APP_ORIGIN` (the exact public origin). Run `npm run migrate` on the intended database before enabling sign-in. The default origin is localhost:3000 locally and the production domain on Vercel. Use a separate origin and database for a fork. Never commit environment files.
 

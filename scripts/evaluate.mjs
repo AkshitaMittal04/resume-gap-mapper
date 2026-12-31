@@ -1,4 +1,4 @@
-import { analyze } from "../src/engine.ts";
+import { analyze, evidencePassages, excludedSkills } from "../src/engine.ts";
 import { concepts } from "../src/insights.ts";
 import { env, pipeline } from "@huggingface/transformers";
 import { writeFileSync } from "node:fs";
@@ -39,20 +39,27 @@ const rows = [];
 for (const [name, text, label] of pairs) {
   const exact =
     analyze(text, name).find((s) => s.name === name)?.matched || false;
-  const out = await model([text, name + " " + concepts[name]], {
+  const claims = evidencePassages(text).filter((line) => line.length >= 6);
+  const eligible = claims.length > 0 && !excludedSkills(text, [name]).has(name);
+  const out = await model([...claims, name + " " + concepts[name]], {
     pooling: "mean",
     normalize: true,
   });
-  const [a, b] = out.tolist();
+  const vectors = out.tolist();
   out.dispose();
-  const cosine = a.reduce((sum, x, j) => sum + x * b[j], 0);
+  const b = vectors.pop();
+  const cosine = eligible
+    ? Math.max(
+        ...vectors.map((a) => a.reduce((sum, x, j) => sum + x * b[j], 0)),
+      )
+    : null;
   rows.push({
     name,
     text,
     label,
     exact,
-    cosine: +cosine.toFixed(4),
-    review: exact || cosine >= 0.32,
+    cosine: cosine === null ? null : +cosine.toFixed(4),
+    review: exact || (eligible && cosine >= 0.32),
   });
 }
 function metrics(field) {

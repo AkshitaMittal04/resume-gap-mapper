@@ -82,9 +82,98 @@ function pattern(term: string) {
     ["C", "R", "Go", "TS", "AI", "ML", "UI"].includes(term) ? "u" : "iu",
   );
 }
+// Keep negative statements and intentions out of both exact and semantic evidence.
+// Preserve nearby work descriptions, even when the same skill occurs twice.
+export function evidencePassages(text: string) {
+  const unsupported = [
+    /\b(?:no (?:prior |hands-on |professional )?(?:experience|knowledge|exposure|background|proficiency|skills?)|never (?:worked|used|built|deployed|tried|learned)|unfamiliar with|without(?: using)?)\b/i,
+    /\b(?:not|haven['’]t|hasn['’]t|don['’]t|didn['’]t|isn['’]t) (?:yet )?(?:used|worked|familiar|experienced|proficient|know|use|have experience)\b/i,
+    /\b(?:(?:interested in|currently|still) learning|(?:plan(?:ning)?|want|hope|intend|would like|aim) to (?:learn|study|explore|try|master|use)|will (?:learn|study|explore)|yet to (?:learn|use|try))\b/i,
+    /\b(?:learning goals?|skills to learn|future plans?)\b/i,
+  ];
+  const positive =
+    /(?:,|\band\b)\s*(?=(?:i\s+)?(?:built|used|created|developed|maintained|implemented|shipped|deployed|managed|wrote|worked|designed|experienced in)\b)/i;
+  const results: string[] = [];
+  let plannedSection = false;
+  for (const row of text.split(/\r?\n/)) {
+    const line = row.trim();
+    if (
+      /^(?:learning goals?|skills to learn|future plans?|currently learning)\s*:?\s*$/i.test(
+        line,
+      )
+    ) {
+      plannedSection = true;
+      continue;
+    }
+    if (
+      !line ||
+      /^(?:work experience|experience|projects|education|certifications|(?:technical )?skills|employment|achievements)\s*:?\s*$/i.test(
+        line,
+      )
+    )
+      plannedSection = false;
+    if (plannedSection) continue;
+    for (const sentence of line.split(
+      /;|,\s*(?=not\s)|(?<=[.!?])\s+|\b(?:but|however|although|whereas)\b/i,
+    )) {
+      for (const fragment of sentence.split(positive)) {
+        const part = fragment.trim().replace(/^[•*-]\s*/, "");
+        const start = unsupported.reduce((first, rule) => {
+          const index = part.search(rule);
+          return index < 0 ? first : Math.min(first, index);
+        }, part.length);
+        const claim =
+          start === part.length
+            ? part.trim()
+            : part
+                .slice(0, start)
+                .replace(
+                  /\b(?:and|or|have|has|am|i|is|with|do|did|was|are|in|for)\s*[,:\-–—]*\s*$/i,
+                  "",
+                )
+                .replace(/[\s,:\-–—]+$/, "")
+                .trim();
+        if (
+          !claim ||
+          /^(?:no\b(?![- ]code)|not (?!only\b))|(?:^|[\s(])(?:not yet|planned|to learn|in progress)\s*[.)]*$/i.test(
+            part.trim(),
+          )
+        )
+          continue;
+        if (
+          start < part.length &&
+          /(?:[:–—-]|\()\s*$/.test(part.slice(0, start))
+        )
+          continue;
+        results.push(claim);
+      }
+    }
+  }
+  return results;
+}
+
+export function excludedSkills(
+  resume: string,
+  names: string[],
+  claims = evidencePassages(resume),
+) {
+  const accepted = claims.join("\n");
+  const rejected = new Set<string>();
+  for (const name of names) {
+    const aliases = catalog.find((c) => c.name === name)?.aliases ?? [name];
+    const patterns = aliases.map(pattern);
+    if (
+      patterns.some((p) => p.test(resume)) &&
+      !patterns.some((p) => p.test(accepted))
+    )
+      rejected.add(name);
+  }
+  return rejected;
+}
+
 export function analyze(resume: string, job: string, extra: string[] = []) {
   const jd = lines(job),
-    cv = lines(resume);
+    cv = evidencePassages(resume);
   const custom = [
     ...new Set(
       extra
@@ -113,21 +202,7 @@ export function analyze(resume: string, job: string, extra: string[] = []) {
         expressions.some((p) => p.test(line));
       const request = jd.filter(matches).sort((a, b) => b.weight - a.weight)[0];
       if (!request && skill.track !== "Custom") return [];
-      const evidence =
-        cv.find(({ line }) =>
-          expressions.some((p) => {
-            const hit = p.exec(line);
-            if (!hit) return false;
-            const before =
-              line
-                .slice(0, hit.index)
-                .split(/[,;]|\bbut\b/i)
-                .pop() || "";
-            return !/\b(?:no (?:prior )?(?:experience|knowledge|exposure)(?: (?:in|with|of))?|never (?:worked with|used)|unfamiliar with|(?:interested in|planning to|want to) (?:learn|learning)|currently learning|without)\s*$/i.test(
-              before,
-            );
-          }),
-        )?.line || "";
+      const evidence = cv.find((line) => matches({ line })) || "";
       return [
         {
           ...skill,

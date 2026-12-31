@@ -4,12 +4,12 @@
   "description": "Browser-based resume OCR and explainable skill matching with a prerequisite-aware planning API.",
   "scripts": {
     "evaluate": "node scripts/evaluate.mjs",
-    "migrate": "node scripts/migrate.mjs",
+    "migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "test:browser": "node scripts/browser-test.mjs && node scripts/features-test.mjs",
     "prebuild": "node scripts/ocr-assets.mjs && node scripts/model.mjs",
     "predev": "node scripts/ocr-assets.mjs && node scripts/model.mjs",
     "build": "tsc && vite build",
-    "start": "node server.mjs",
+    "start": "node --env-file-if-exists=.env.local server.mjs",
     "test": "node --test test/*.mjs",
     "dev": "vite"
   },

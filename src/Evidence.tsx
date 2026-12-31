@@ -67,7 +67,7 @@ export function Signals({
                   const result = await nearest(cv, gaps, notify);
                   set(result.filter((x) => x.similarity >= 0.32));
                   notify(
-                    "Compared up to 48 resume passages using MiniLM. Cosine similarity measures related language, not proficiency. Showing scores ≥ 0.32.",
+                    "Compared up to 48 resume passages using MiniLM. We filter out plans and disclaimers before matching. Review suggestions with similarity ≥ 0.32 before confirming a skill.",
                   );
                 } catch (e) {
                   console.error(e);
@@ -85,15 +85,17 @@ export function Signals({
               {status ||
                 "Optional · Downloads the model once, then compares text on your device."}
             </p>
-            {semantic.map((s) => (
-              <article key={s.name}>
-                <b>
-                  {s.name} · {s.similarity.toFixed(2)} similarity
-                </b>
-                <p>{s.text}</p>
-                {verify(s.name, "User confirmed after semantic review")}
-              </article>
-            ))}
+            {semantic
+              .filter((s) => gaps.includes(s.name))
+              .map((s) => (
+                <article key={s.name}>
+                  <b>
+                    {s.name} · {s.similarity.toFixed(2)} similarity
+                  </b>
+                  <p>{s.text}</p>
+                  {verify(s.name, "User confirmed after semantic review")}
+                </article>
+              ))}
           </>
         ) : (
           <p>

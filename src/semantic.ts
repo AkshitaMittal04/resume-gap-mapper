@@ -1,4 +1,5 @@
 import { env, pipeline } from "@huggingface/transformers";
+import { evidencePassages, excludedSkills } from "./engine.ts";
 import { concepts } from "./insights";
 env.allowRemoteModels = false;
 env.allowLocalModels = true;
@@ -17,17 +18,22 @@ export async function nearest(
   status: (s: string) => void,
   custom?: string[],
 ) {
+  const claims = custom ? cv.split(/\n|(?<=[.?!])\s+/) : evidencePassages(cv);
+  if (!custom) {
+    const blocked = excludedSkills(cv, names, claims);
+    names = names.filter((name) => !blocked.has(name));
+  }
   const lines = [
     ...new Set(
-      cv
-        .split(/\n|(?<=[.?!])\s+/)
-        .map((t) => t.trim().slice(0, 240))
-        .filter((x) => x.length >= 6),
+      claims.map((t) => t.trim().slice(0, 240)).filter((x) => x.length >= 6),
     ),
   ].slice(0, 48);
   if (!lines.length || !names.length) return [];
   status("Loading MiniLM on this device…");
-  const extract = await (model ??= load());
+  const extract = await (model ??= load().catch((error) => {
+    model = undefined;
+    throw error;
+  }));
   const queries =
     custom ||
     names.map(

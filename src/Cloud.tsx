@@ -31,6 +31,7 @@ function clean(r: Report) {
   };
 }
 type Account = {
+  localOnly?: boolean;
   user: string | null;
   reports?: Report[];
   providers?: string[];
@@ -102,7 +103,13 @@ export function Cloud({
           </button>
         )}
       </div>
-      {state?.user && !hasLink ? (
+      {state?.localOnly ? (
+        <p>
+          Local mode · Save reports in this browser. To enable cloud accounts
+          locally, configure the database and authentication secret in
+          .env.local and restart the server.
+        </p>
+      ) : state?.user && !hasLink ? (
         <>
           <p>
             Signed in as {state.user}

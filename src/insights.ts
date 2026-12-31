@@ -1,4 +1,10 @@
-import { analyze, score, prerequisites, type Skill } from "./engine.ts";
+import {
+  excludedSkills,
+  analyze,
+  score,
+  prerequisites,
+  type Skill,
+} from "./engine.ts";
 export type Role = {
   title: string;
   skills: Pick<Skill, "name" | "weight" | "matched">[];
@@ -108,7 +114,9 @@ export function related(cv: string, gaps: string[]) {
   const found = analyze(cv, Object.values(relations).flat().join(", ")).filter(
     (s) => s.matched,
   );
+  const blocked = excludedSkills(cv, gaps);
   return gaps.flatMap((name) => {
+    if (blocked.has(name)) return [];
     const hint = found.find(
       (s) => Object.hasOwn(relations, name) && relations[name].includes(s.name),
     );
