@@ -10,7 +10,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { extract } from "./read";
-const sample = [
+export const sample = [
   "Frontend Developer\nBuilt accessible React dashboards using JavaScript, HTML, CSS and REST APIs. Used Git for code reviews and wrote unit tests with Jest.",
   "Frontend Engineer\n\nRequired skills\nJavaScript, TypeScript, React, HTML, CSS and REST APIs. Experience with Git and automated tests using Jest.\n\nNice to have\nNext.js, Playwright and CI/CD.",
 ];
@@ -275,6 +275,11 @@ export function Input({
       </p>
       <div className="features">
         <b>After analysis</b>
+        {!cv && !jd && !busy && (
+          <a href="/?demo=1" className="demo-link">
+            Explore a sample report <ArrowRight />
+          </a>
+        )}
         <span>Review AI suggestions</span>
         <span>Inspect GitHub projects</span>
         <span>Compare 20 roles</span>

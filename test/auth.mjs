@@ -102,3 +102,51 @@ test("email verification, reset, session revocation and provider redirects", asy
     );
   }
 });
+
+test("mail readiness coalesces concurrent SMTP checks and caches failure", async () => {
+  const { createMailCheck } = await import("../cloud/mail.mjs");
+  let calls = 0;
+  const check = createMailCheck({
+    verify: async () => {
+      calls++;
+      throw new Error("Unavailable");
+    },
+  });
+  assert.deepEqual(await Promise.all([check(), check()]), [false, false]);
+  assert.equal(await check(), false);
+  assert.equal(calls, 1);
+  assert.equal(await createMailCheck({ verify: async () => true })(), true);
+});
+test("unavailable mail returns 503 before creating users or looking up recipients", async () => {
+  let calls = 0;
+  const handler = makeHandler(
+    {
+      handler: () => {
+        calls++;
+      },
+    },
+    true,
+    {},
+    async () => false,
+  );
+  for (const op of ["register", "resend", "forgot"]) {
+    const response = {
+      setHeader() {},
+      end(data) {
+        this.data = JSON.parse(data);
+      },
+    };
+    await handler(
+      {
+        url: "/api/account?op=" + op,
+        method: "POST",
+        headers: { origin, "content-type": "application/json" },
+        body: { email: "example@example.com" },
+      },
+      response,
+    );
+    assert.equal(response.statusCode, 503);
+    assert.equal(response.data.code, "MAIL_UNAVAILABLE");
+  }
+  assert.equal(calls, 0);
+});

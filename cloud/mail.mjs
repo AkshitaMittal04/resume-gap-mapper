@@ -15,6 +15,32 @@ export const transport =
       })
     : null;
 
+// Coalesce simultaneous checks so failed sign-ins cannot trigger a burst of SMTP connections.
+export function createMailCheck(mailer = transport) {
+  let expires = 0;
+  let result = false;
+  let pending;
+  return async function ready() {
+    if (!mailer) return false;
+    if (Date.now() < expires) return result;
+    if (!pending) {
+      pending = Promise.resolve()
+        .then(() => mailer.verify())
+        .then(
+          () => true,
+          () => false,
+        )
+        .then((ok) => {
+          result = ok;
+          expires = Date.now() + (ok ? 300000 : 60000);
+          pending = undefined;
+          return ok;
+        });
+    }
+    return pending;
+  };
+}
+
 export function emailOptions(origin, mailer = transport, from = user) {
   if (!mailer) return {};
   const deliver =

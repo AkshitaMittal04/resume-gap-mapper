@@ -16,7 +16,7 @@ import {
   X,
   ChartNoAxesColumn,
 } from "lucide-react";
-import { Input } from "./Input";
+import { Input, sample } from "./Input";
 import { Signals } from "./Evidence";
 import { Compare } from "./Compare";
 import { Practice, type Levels } from "./Practice.tsx";
@@ -65,14 +65,29 @@ function read(): Report[] {
   }
 }
 function App() {
-  const [cv, setCv] = useState(""),
-    [jd, setJd] = useState(""),
+  const [demo] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("demo") !== "1" || params.has("dashboard") || location.hash)
+      return null;
+    return {
+      ...initial,
+      id: crypto.randomUUID(),
+      title: sample[1].split("\n")[0],
+      skills: analyze(sample[0], sample[1]),
+    };
+  });
+  const [cv, setCv] = useState(demo ? sample[0] : ""),
+    [jd, setJd] = useState(demo ? sample[1] : ""),
     [page, show] = useState(
-      location.search.includes("dashboard=1") ? "saved" : "input",
+      location.search.includes("dashboard=1")
+        ? "saved"
+        : demo
+          ? "report"
+          : "input",
     ),
-    [activeId, activate] = useState(""),
+    [activeId, activate] = useState(demo?.id ?? ""),
     [history, list] = useState(read);
-  const [r, set] = useState(initial),
+  const [r, set] = useState<Report>(demo ?? initial),
     [message, notify] = useState(""),
     [extra, type] = useState(""),
     [filter, choose] = useState("All"),
@@ -374,6 +389,20 @@ function App() {
               />
             ) : page === "report" ? (
               <>
+                {demo?.id === r.id && (
+                  <div className="demo-strip">
+                    <div>
+                      <strong>Sample report · Frontend Engineer</strong>
+                      <p>
+                        Explore the gaps, then build a roadmap or compare roles.
+                        Changes stay in this tab unless you save.
+                      </p>
+                    </div>
+                    <a href="/">
+                      Analyze my resume <ArrowRight />
+                    </a>
+                  </div>
+                )}
                 <section className="summary">
                   <strong>{skills.length ? score(skills) + "%" : "—"}</strong>
                   <div>

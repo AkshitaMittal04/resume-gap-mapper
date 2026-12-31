@@ -1,6 +1,6 @@
 # Resume Gap Mapper
 
-[Live demo](https://resume-gap-mapper.vercel.app) · [Continuous integration](https://github.com/AkshitaMittal04/resume-gap-mapper/actions) · [Browser test](scripts/browser-test.mjs)
+[Interactive sample report](https://resume-gap-mapper.vercel.app/?demo=1) · [Analyze your resume](https://resume-gap-mapper.vercel.app) · [Continuous integration](https://github.com/AkshitaMittal04/resume-gap-mapper/actions) · [Browser test](scripts/browser-test.mjs)
 
 [![Test and build](https://github.com/AkshitaMittal04/resume-gap-mapper/actions/workflows/check.yml/badge.svg)](https://github.com/AkshitaMittal04/resume-gap-mapper/actions/workflows/check.yml)
 
@@ -10,7 +10,7 @@ Compare a resume with up to 20 jobs, investigate missing evidence and choose whi
 
 ## Demo in 90 seconds
 
-1. Choose **Try an example** and **Analyze skill gaps**. Expand a skill to inspect its source.
+1. Open the [sample report](https://resume-gap-mapper.vercel.app/?demo=1) without an account. Expand a skill to inspect its source.
 2. In **Evidence lab**, run MiniLM and inspect `AkshitaMittal04/resume-gap-mapper`. Follow a source link. Only confirm experience you can explain. Edit a bullet using a measured outcome.
 3. In **Compare roles**, add two job descriptions or upload job files. Run **Optimize choices**. Toggle a skill to compare projected coverage against the original.
 4. In **Skill tree & practice**, choose TypeScript, answer both questions, arrange the lines of a code challenge and rehearse a technical explanation. Rebuild the learning roadmap and change weekly availability. The challenge checks statement order without executing submitted code.

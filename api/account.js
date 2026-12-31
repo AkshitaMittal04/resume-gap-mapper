@@ -1,3 +1,4 @@
+import { createMailCheck } from "../cloud/mail.mjs";
 import { betterAuth } from "better-auth";
 import { fromNodeHeaders } from "better-auth/node";
 import {
@@ -48,8 +49,18 @@ const paths = new Map([
   ["verify", "verify-email"],
   ["delete-account", "delete-user"],
 ]);
-export default makeHandler(auth, mailEnabled, socialProviders);
-export function makeHandler(auth, mailEnabled, socialProviders) {
+export default makeHandler(
+  auth,
+  mailEnabled,
+  socialProviders,
+  createMailCheck(),
+);
+export function makeHandler(
+  auth,
+  mailEnabled,
+  socialProviders,
+  mailReady = async () => true,
+) {
   return async function account(req, res) {
     res.setHeader("Cache-Control", "no-store");
     const send = (code, value) => {
@@ -88,6 +99,19 @@ export function makeHandler(auth, mailEnabled, socialProviders) {
         Number(headers.get("content-length")) > 400000
       )
         return send(413, { message: "Report too large." });
+      // Check the sender before account lookup, including for unknown addresses.
+      if (
+        req.method === "POST" &&
+        mailEnabled &&
+        ["register", "resend", "forgot"].includes(op) &&
+        !(await mailReady())
+      ) {
+        return send(503, {
+          code: "MAIL_UNAVAILABLE",
+          message:
+            "Email delivery is temporarily unavailable. Try again later or continue as a guest.",
+        });
+      }
       if (["forgot", "reset", "resend", "verify"].includes(op) && !mailEnabled)
         return send(503, { message: "Email service is not configured yet." });
       if (

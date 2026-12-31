@@ -20,6 +20,16 @@ try {
   await p.goto(
     process.env.TEST_SITE || "http://127.0.0.1:" + server.address().port,
   );
+  const home = p.url();
+  await p.getByRole("link", { name: "Explore a sample report" }).click();
+  await p.getByText("Sample report · Frontend Engineer").waitFor();
+  await click("Build roadmap");
+  await p.getByText("Interview practice").first().waitFor();
+  assert.equal(
+    await p.evaluate(() => localStorage.getItem("rgm-reports-v1")),
+    null,
+  );
+  await p.goto(home);
   await click("Try an example");
   await click("Analyze skill gaps");
   await click("Compare roles");
