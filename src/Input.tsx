@@ -2,6 +2,13 @@ import { JobPicker } from "./JobPicker";
 import { useRef, useState } from "react";
 import {
   FileText,
+  Search,
+  Check,
+  Target,
+  Map,
+  GitCompareArrows,
+  MessagesSquare,
+  ArrowDown,
   BriefcaseBusiness,
   ArrowRight,
   ShieldCheck,
@@ -10,11 +17,109 @@ import {
   ClipboardPaste,
   RotateCcw,
 } from "lucide-react";
+import { analyze, score } from "./engine";
+import "./landing.css";
 import { extract } from "./read";
 export const sample = [
   "Frontend Developer\nBuilt accessible React dashboards using JavaScript, HTML, CSS and REST APIs. Used Git for code reviews and wrote unit tests with Jest.",
   "Frontend Engineer\n\nRequired skills\nJavaScript, TypeScript, React, HTML, CSS and REST APIs. Experience with Git and automated tests using Jest.\n\nNice to have\nNext.js, Playwright and CI/CD.",
 ];
+const exampleSkills = analyze(sample[0], sample[1]);
+const coverage = score(exampleSkills);
+const matches = exampleSkills.filter((s) => s.matched);
+const priority = exampleSkills.find((s) => !s.matched && s.weight === 2);
+function Intro() {
+  return (
+    <div className="intro">
+      <div className="intro-copy">
+        <div className="overline">
+          <span />
+          Resume skill analysis
+        </div>
+        <h1>
+          See where you fit.
+          <br />
+          <em>Know what to learn.</em>
+        </h1>
+        <p>
+          Compare your resume with a real job opening. See which skills you
+          already show, what’s missing, and what to practice each week.
+        </p>
+        <div className="start-links">
+          <a href="#analyzer" className="primary">
+            Get started <ArrowDown />
+          </a>
+          <a className="sample-link" href="/?demo=1">
+            Explore a sample report <ArrowRight />
+          </a>
+        </div>
+      </div>
+      <div className="preview-stage">
+        <div className="preview-sheet">
+          <div className="sheet-top">
+            <span>
+              <BriefcaseBusiness />
+              Frontend Engineer
+            </span>
+            <small>Sample report</small>
+          </div>
+          <div className="snapshot-body">
+            <div className="coverage-ring">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="43"
+                  fill="none"
+                  stroke="#e2efe9"
+                  strokeWidth="8"
+                />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="43"
+                  pathLength="100"
+                  strokeDasharray={coverage + " 100"}
+                  fill="none"
+                  stroke="#0b8875"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  transform="rotate(-90 50 50)"
+                />
+              </svg>
+              <div>
+                <strong>{coverage}%</strong>
+                <small>Coverage</small>
+              </div>
+            </div>
+            <div className="preview-stats">
+              <b>
+                {matches.length} of {exampleSkills.length} skills matched
+              </b>
+              <div>
+                {["React", "JavaScript", "Git"].map((name) => (
+                  <span key={name}>
+                    <Check />
+                    {name}
+                  </span>
+                ))}
+              </div>
+              <small>Required skills count twice.</small>
+            </div>
+          </div>
+          <div className="priority">
+            <Target />
+            <div>
+              <small>Learn first</small>
+              <strong>{priority?.name}</strong>
+            </div>
+            <span>Required skill</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 export function Input({
   cv,
   jd,
@@ -70,16 +175,8 @@ export function Input({
   }
   return (
     <>
-      <div className="hero">
-        <h1>
-          Find your <em>skill gaps.</em>
-        </h1>
-        <p>
-          Compare your resume with a job description and get a personalized
-          learning roadmap.
-        </p>
-      </div>
-      <div className="pair">
+      <Intro />
+      <div className="pair" id="analyzer">
         <section>
           <div className="row">
             <span className="icon">
@@ -211,7 +308,7 @@ export function Input({
             </span>
             <h2>Job description</h2>
             <button className="link" onClick={() => browse(true)}>
-              Find jobs
+              <Search /> Find jobs
             </button>
             {jd && (
               <button className="link" onClick={() => setJd("")}>
@@ -224,7 +321,7 @@ export function Input({
               aria-label="Job description"
               value={jd}
               maxLength={50000}
-              placeholder="Paste the job description here, including required skills, responsibilities and qualifications…"
+              placeholder="Paste a job description or choose Find jobs to import a live opening. Include required and preferred skills for a more useful comparison."
               onChange={(e) => setJd(e.target.value)}
             />
             <small>{jd.length.toLocaleString()} characters</small>
@@ -288,19 +385,36 @@ export function Input({
         </button>
       </div>
       <p className="privacy">
-        <ShieldCheck /> Your documents stay in this browser.
+        <ShieldCheck /> Your documents stay in this browser. No sign-in needed.
       </p>
-      <div className="features">
-        <b>After analysis</b>
-        {!cv && !jd && !busy && (
-          <a href="/?demo=1" className="demo-link">
-            Explore a sample report <ArrowRight />
-          </a>
-        )}
-        <span>Review AI suggestions</span>
-        <span>Inspect GitHub projects</span>
-        <span>Compare 20 roles</span>
-        <span>Practice interviews</span>
+      <div className="benefits">
+        <h2>Put your skill report to work</h2>
+        <div>
+          <article>
+            <GitCompareArrows />
+            <h3>Choose a role</h3>
+            <p>
+              Compare up to 20 jobs to find the skills that matter across
+              several openings.
+            </p>
+          </article>
+          <article>
+            <Map />
+            <h3>Plan your week</h3>
+            <p>
+              Set your available hours and get an ordered plan with projects to
+              build and progress to track.
+            </p>
+          </article>
+          <article>
+            <MessagesSquare />
+            <h3>Prepare for interviews</h3>
+            <p>
+              Practice explaining a solution and try a coding challenge for a
+              skill you want to improve.
+            </p>
+          </article>
+        </div>
       </div>
     </>
   );

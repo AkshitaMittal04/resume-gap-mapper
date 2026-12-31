@@ -187,13 +187,23 @@ function App() {
             <img src="./mark.svg" alt="" />
             Resume Gap Mapper
           </button>
-          <button onClick={() => go("saved")}>
+          <button
+            aria-label="Saved reports"
+            title="Saved reports"
+            onClick={() => go("saved")}
+          >
             <History /> Saved reports
           </button>
-          <button onClick={() => help.current?.showModal()}>
+          <button
+            aria-label="How it works"
+            title="How it works"
+            onClick={() => help.current?.showModal()}
+          >
             <CircleHelp /> How it works
           </button>
           <button
+            aria-label="Account"
+            title="Account"
             className="link"
             onClick={() => {
               go("saved");
@@ -655,9 +665,14 @@ function App() {
         )}
         {message && <p role="alert">{message}</p>}
       </main>
-      <footer style={{ textAlign: "center", padding: "1rem 0 2rem" }}>
-        <a href="/privacy.html" style={{ color: "#096f61" }}>
-          Privacy policy
+      <footer className="site-footer">
+        <a href="/privacy.html">Privacy policy</a>
+        <a
+          href="https://github.com/AkshitaMittal04/resume-gap-mapper"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View on GitHub <ExternalLink size={14} />
         </a>
       </footer>
       <dialog ref={help}>

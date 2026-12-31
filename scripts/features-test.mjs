@@ -21,8 +21,19 @@ try {
     process.env.TEST_SITE || "http://127.0.0.1:" + server.address().port,
   );
   const home = p.url();
+  for (const width of [320, 390, 768, 1024, 1400]) {
+    await p.setViewportSize({ width, height: 900 });
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+      "home width " + width,
+    );
+  }
+  const preview = await p.locator(".coverage-ring strong").innerText();
   await p.getByRole("link", { name: "Explore a sample report" }).click();
   await p.getByText("Sample report · Frontend Engineer").waitFor();
+  assert.equal(await p.locator(".summary strong").innerText(), preview);
   await click("Build roadmap");
   await p.getByText("Interview practice").first().waitFor();
   assert.equal(

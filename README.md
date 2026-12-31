@@ -6,7 +6,7 @@
 
 Compare a resume with up to 20 jobs, investigate missing evidence and choose which skills to practice first. The browser handles OCR, semantic inference and repository inspection. Express builds schedules and Better Auth protects optional PostgreSQL snapshots.
 
-![Multi-role skill coverage simulator](docs/comparison.png)
+[![Resume Gap Mapper showing a sample Frontend Engineer skill report and resume comparison form](docs/analyzer.png)](https://resume-gap-mapper.vercel.app/?demo=1)
 
 ## Demo in 90 seconds
 
@@ -21,6 +21,8 @@ Compare a resume with up to 20 jobs, investigate missing evidence and choose whi
 Choose **Find jobs**, select an employer, then filter openings by title or location. Preview the skills detected, check the employer's posting and choose **Use this job** to import editable text. A pasted description works for any other company.
 
 The server reads six companies' public [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html) feeds. It sends only the selected board and job ID upstream. Title and location filters run locally. The service caches results for up to ten minutes and may serve stale results briefly during refresh. Listings can close at any time. The app detects skills using its catalog and the words in the posting. The employer does not supply a verified list of required skills.
+
+![Multi-role skill coverage simulator](docs/comparison.png)
 
 ## Technical decisions
 
