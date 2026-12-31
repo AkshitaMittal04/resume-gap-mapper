@@ -1,3 +1,4 @@
+import { AuthPanel } from "./AuthPanel";
 import { useState, useEffect } from "react";
 import type { Report } from "./main";
 import { catalog, score, type Skill } from "./engine";
@@ -33,6 +34,8 @@ type Account = {
   user: string | null;
   reports?: Report[];
   providers?: string[];
+  mailEnabled?: boolean;
+  verified?: boolean;
 };
 export function Cloud({
   current,
@@ -44,7 +47,9 @@ export function Cloud({
   const [state, show] = useState<Account>(),
     [msg, note] = useState(""),
     [busy, wait] = useState(false),
-    [signup, toggle] = useState(false);
+    [hasLink, clearLink] = useState(() =>
+      /^#(reset|verify)=/.test(location.hash),
+    );
   async function request(op = "list", payload?: unknown) {
     wait(true);
     note("");
@@ -62,6 +67,10 @@ export function Cloud({
       const data = await res.json();
       if (!res.ok)
         throw Error(data.message || "Unable to complete that request.");
+      if (data.sent) {
+        note("Check your inbox for a verification link.");
+        return;
+      }
       if (op === "social" && data.url) {
         location.assign(data.url);
         return;
@@ -84,7 +93,7 @@ export function Cloud({
     void request();
   }, []);
   return (
-    <section className="cloud">
+    <section id="account" className="cloud">
       <div className="row">
         <h2>Cloud reports</h2>
         {state?.user && (
@@ -93,14 +102,24 @@ export function Cloud({
           </button>
         )}
       </div>
-      {state?.user ? (
+      {state?.user && !hasLink ? (
         <>
           <p>
-            Signed in as {state.user}. Sync stores report titles, skill
-            selections, comparison roles, practice levels and progress. It
-            excludes documents and evidence. Cloud snapshots are separate from
-            this browser’s copies.
+            Signed in as {state.user}
+            {state.verified ? " · Email verified" : ""}. Sync stores report
+            titles, skill selections, comparison roles, practice levels and
+            progress. It excludes documents and evidence. Cloud snapshots are
+            separate from this browser’s copies.
           </p>
+          {state.mailEnabled && !state.verified && (
+            <button
+              disabled={busy}
+              className="link"
+              onClick={() => request("resend", { email: state.user })}
+            >
+              Send verification email
+            </button>
+          )}
           {current.id && (
             <button
               className="primary"
@@ -134,73 +153,15 @@ export function Cloud({
           </small>
         </>
       ) : state ? (
-        <>
-          <p>
-            Sign in to save snapshots across devices. Guest reports stay on this
-            device unless you explicitly sync one.
-          </p>
-          <form
-            className="auth"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const body = Object.fromEntries(new FormData(e.currentTarget));
-              request(signup ? "register" : "login", body);
-            }}
-          >
-            {signup && (
-              <input
-                name="name"
-                placeholder="Display name"
-                aria-label="Display name"
-                required
-                maxLength={60}
-              />
-            )}
-            <input
-              name="email"
-              aria-label="Email"
-              placeholder="Email"
-              type="email"
-              required
-              autoComplete="email"
-            />
-            <input
-              name="password"
-              aria-label="Password"
-              placeholder="Password · 10+ characters"
-              type="password"
-              minLength={10}
-              maxLength={128}
-              required
-              autoComplete={signup ? "new-password" : "current-password"}
-            />
-            <button className="primary" disabled={busy}>
-              {signup ? "Create account" : "Sign in"}
-            </button>
-          </form>
-          <button
-            className="link"
-            onClick={() => {
-              toggle(!signup);
-              note("");
-            }}
-          >
-            {signup ? "Already registered? Sign in" : "Create a free account"}
-          </button>
-          {state.providers?.map((p) => (
-            <button
-              key={p}
-              onClick={() =>
-                request("social", {
-                  provider: p,
-                  callbackURL: location.origin + "/?dashboard=1",
-                })
-              }
-            >
-              Continue with {p === "github" ? "GitHub" : "Google"}
-            </button>
-          ))}
-        </>
+        <AuthPanel
+          providers={state.providers || []}
+          mail={!!state.mailEnabled}
+          loggedIn={!!state.user}
+          refresh={async () => {
+            clearLink(false);
+            await request();
+          }}
+        />
       ) : null}
       <p role="status">{busy ? "Connecting…" : msg}</p>
       {!state && !busy && <button onClick={() => request()}>Retry</button>}

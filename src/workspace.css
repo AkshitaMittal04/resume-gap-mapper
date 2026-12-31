@@ -218,3 +218,60 @@ input[type="file"] {
   justify-content: start;
   color: var(--teal);
 }
+.identity {
+  max-width: 490px;
+  margin: 20px auto 36px;
+}
+.identity h3 {
+  font-size: 24px;
+  letter-spacing: -0.7px;
+  margin: 0;
+}
+.identity form,
+.identity label {
+  display: grid;
+  gap: 8px;
+}
+.identity form {
+  gap: 18px;
+}
+.identity label {
+  font-weight: 600;
+}
+.identity input {
+  width: 100%;
+  font-weight: 400;
+}
+.identity .choices,
+.identity .oauth {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 15px auto;
+}
+.identity .choices button {
+  font-size: 13px;
+  color: #096f61;
+}
+.identity .oauth button {
+  flex: 1;
+  min-width: 175px;
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 10px;
+}
+@media (max-width: 420px) {
+  header nav {
+    gap: 12px;
+    padding: 0 12px;
+  }
+  header nav .brand {
+    font-size: 15px;
+  }
+}
+@media print {
+  .identity {
+    display: none;
+  }
+}

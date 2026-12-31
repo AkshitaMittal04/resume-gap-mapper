@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   BookOpen,
   History,
+  CircleUserRound,
   CircleHelp,
   ArrowLeft,
   Printer,
@@ -176,6 +177,17 @@ function App() {
           </button>
           <button onClick={() => help.current?.showModal()}>
             <CircleHelp /> How it works
+          </button>
+          <button
+            className="link"
+            onClick={() => {
+              go("saved");
+              requestAnimationFrame(() =>
+                document.getElementById("account")?.scrollIntoView(),
+              );
+            }}
+          >
+            <CircleUserRound /> Account
           </button>
         </nav>
       </header>

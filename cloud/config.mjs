@@ -1,4 +1,5 @@
 import { Pool } from "pg";
+import { emailOptions } from "./mail.mjs";
 export const origin =
   process.env.APP_ORIGIN ||
   (process.env.VERCEL
@@ -27,6 +28,8 @@ for (const name of ["google", "github"]) {
   if (clientId && clientSecret)
     socialProviders[name] = { clientId, clientSecret };
 }
+const mail = emailOptions(origin);
+export const mailEnabled = !!mail.verification;
 export const options = {
   database: db,
   appName: "Resume Gap Mapper",
@@ -34,13 +37,24 @@ export const options = {
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins: [origin],
   emailAndPassword: {
+    ...mail.password,
     enabled: true,
     minPasswordLength: 10,
     maxPasswordLength: 128,
   },
+  emailVerification: mail.verification,
   socialProviders,
   session: { expiresIn: 604800 },
   account: { accountLinking: { enabled: false } },
-  rateLimit: { enabled: true, window: 60, max: 40 },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 40,
+    customRules: {
+      "/request-password-reset": { window: 300, max: 3 },
+      "/send-verification-email": { window: 300, max: 3 },
+      "/sign-up/email": { window: 300, max: 5 },
+    },
+  },
   user: { deleteUser: { enabled: true } },
 };

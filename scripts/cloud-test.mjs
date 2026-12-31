@@ -31,6 +31,8 @@ async function call(op, user, body) {
   return r.json();
 }
 try {
+  if ((await call("list")).mailEnabled)
+    throw Error("Cloud signup test requires an isolated environment with mail disabled.");
   const data = {
     id: randomUUID(),
     title: "Test role",
