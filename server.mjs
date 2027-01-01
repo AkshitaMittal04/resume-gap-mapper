@@ -13,7 +13,12 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         "worker-src": ["'self'", "blob:"],
-        "connect-src": ["'self'", "https://api.github.com"],
+        "connect-src": [
+          "'self'",
+          "https://api.github.com",
+          "https://huggingface.co",
+          "https://*.hf.co",
+        ],
         "script-src": ["'self'", "'wasm-unsafe-eval'"],
       },
     },

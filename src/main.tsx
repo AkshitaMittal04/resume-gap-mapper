@@ -92,16 +92,20 @@ function App() {
       ],
     };
   });
+  const interviewDemo =
+    !!demo && new URLSearchParams(location.search).get("hub") === "interview";
   const [cv, setCv] = useState(demo ? sample[0] : ""),
     [jd, setJd] = useState(demo ? sample[1] : ""),
     [page, show] = useState(
       location.search.includes("dashboard=1")
         ? "saved"
-        : demo
-          ? "report"
-          : new URLSearchParams(location.search).get("hub") === "market"
-            ? "hub"
-            : "input",
+        : interviewDemo
+          ? "hub"
+          : demo
+            ? "report"
+            : new URLSearchParams(location.search).get("hub") === "market"
+              ? "hub"
+              : "input",
     ),
     [activeId, activate] = useState(demo?.id ?? ""),
     [history, list] = useState(read);
@@ -111,7 +115,7 @@ function App() {
     [filter, choose] = useState("All"),
     [busy, wait] = useState(false);
   const { apps, activity, sync } = useCareer();
-  const [tab, chooseTab] = useState(0),
+  const [tab, chooseTab] = useState(interviewDemo ? 4 : 0),
     [market, setMarket] = useState<Sample>(),
     [downloading, download] = useState(false);
   function record(kind: string, skill: string) {

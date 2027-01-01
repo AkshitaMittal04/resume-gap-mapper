@@ -1,3 +1,4 @@
+import { TechnicalReview } from "./TechnicalReview";
 import { useState, useEffect, useRef } from "react";
 import { compareRevision, feedback, type Activity } from "./career";
 import { practice } from "./practice.mjs";
@@ -501,6 +502,26 @@ export function Interview({
             </>
           ) : (
             <>
+              <button
+                className="link"
+                onClick={() => {
+                  add(history.slice(0, round));
+                  submit(false);
+                  requestAnimationFrame(() =>
+                    document
+                      .querySelector<HTMLTextAreaElement>(".mock textarea")
+                      ?.focus(),
+                  );
+                }}
+              >
+                Revise answer
+              </button>
+              <TechnicalReview
+                key={"technical" + round}
+                question={question}
+                skill={skill}
+                answer={answer}
+              />
               <Coach
                 onTip={(tip) => {
                   if (round === 0)

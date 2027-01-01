@@ -22,6 +22,14 @@ Compare a resume with up to 20 jobs, investigate missing evidence and choose whi
 6. **Learning progress** — Check weekly activity and achievements. Weeks start on Monday. Guests store applications and activity in this browser. Signed-in users automatically save both to PostgreSQL and can explicitly import guest entries. Each save checks the session owner and the last loaded version to prevent stale writes. Reload to pick up changes from other devices. Roadmap snapshots still use manual sync.
 7. **PDF report** — Select **Download PDF** from a report to export a readable summary and learning plan without including raw documents.
 
+### Generative interview review
+
+After submitting an answer, choose **Check technical accuracy** to run [Qwen2.5-0.5B-Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct) in a browser worker. The first request downloads about 520 MB of quantized model and tokenizer files from Hugging Face. Use a desktop browser with sufficient memory. Caching depends on available browser storage. No API key, billing account or model server is required.
+
+The model receives the current answer, question, skill and a short reference when available. It generates a critique locally without executing code. Check its suggestions against documentation and tests. Use **Revise answer** to try again. The lighter MiniLM coach remains available independently.
+
+For a real model smoke test after building, run `node scripts/generative-test.mjs`. It uses a synthetic TypeScript misconception and requires the full download. CI checks the no-download default, revision flow and recovery when model downloads fail.
+
 Run `npm run test:browser` after building and installing Playwright Chromium. The career hub suite uses deterministic responses by default and reads the exported PDF back to check its contents. Set `LIVE_FEEDS=1` to exercise public sources.
 
 ## A one-minute walkthrough

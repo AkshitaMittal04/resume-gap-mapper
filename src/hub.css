@@ -295,6 +295,31 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.hub .technical {
+  background: linear-gradient(120deg, #f3fbf9, #fff);
+  border: 1px solid #c5dfd9;
+  border-radius: 16px;
+  margin: 14px 0;
+  padding: clamp(14px, 3vw, 24px);
+}
+.technical summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--teal);
+}
+.technical details {
+  margin: 14px 0;
+}
+.technical p[role="status"]:empty {
+  display: none;
+}
+.technical p[data-testid] {
+  line-height: 1.65;
+}
+.technical p[role="status"] {
+  color: var(--teal);
+}
+
 @media (max-width: 760px) {
   header nav {
     gap: 12px;

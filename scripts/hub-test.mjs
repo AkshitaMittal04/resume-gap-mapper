@@ -105,6 +105,21 @@ try {
       );
     await click("Review my answer");
     if (i === 0) {
+      let downloads = 0;
+      await p.route("https://huggingface.co/**", async (route) => {
+        downloads++;
+        await route.abort();
+      });
+      await click("Revise answer");
+      assert.match(
+        await p.getByLabel("Interview response").inputValue(),
+        /parser/,
+      );
+      await click("Review my answer");
+      assert.equal(downloads, 0);
+      await click("Check technical accuracy");
+      await p.getByText(/Could not run the model/).waitFor();
+      assert.ok(downloads > 0);
       await click("Get AI feedback");
       await p
         .getByText("Closest passage", { exact: true })

@@ -1,2 +1,5 @@
-import {defineConfig} from 'vite'
-export default defineConfig({server:{proxy:{'/api':'http://127.0.0.1:3000'}}})
+import { defineConfig } from "vite";
+export default defineConfig({
+  worker: { format: "es" },
+  server: { proxy: { "/api": "http://127.0.0.1:3000" } },
+});
