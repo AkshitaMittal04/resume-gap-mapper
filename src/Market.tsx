@@ -1,6 +1,7 @@
+import { History } from "./Outlook";
 import { useState, useRef, useEffect } from "react";
 import boards from "./boards.json";
-import { analyze } from "./engine";
+import { mentions } from "./engine";
 import { demand, type Opening } from "./career";
 import { Search, ExternalLink } from "lucide-react";
 const employers = Object.entries(boards);
@@ -22,6 +23,8 @@ export function Market({
   const [role, query] = useState(sample?.role ?? "engineer"),
     [location, place] = useState(sample?.location ?? ""),
     [company, pick] = useState(sample?.company ?? ""),
+    [mode, setMode] = useState(sample?.mode || ""),
+    [level, setLevel] = useState(sample?.level || ""),
     [loading, status] = useState(""),
     [error, warn] = useState(""),
     [filter, select] = useState(""),
@@ -50,6 +53,9 @@ export function Market({
           return jobs
             .filter(
               (j) =>
+                (!level || new RegExp(level, "i").test(j.title)) &&
+                (!mode ||
+                  new RegExp(mode, "i").test(j.location + " " + j.title)) &&
                 role
                   .toLowerCase()
                   .trim()
@@ -77,10 +83,7 @@ export function Market({
         try {
           const { description } = await get(j.key + "&id=" + j.id);
           if (signal.aborted) return;
-          const skills = analyze(
-            "",
-            j.title + "\n" + description.slice(0, 49000),
-          ).map((s) => s.name);
+          const skills = mentions(j.title + "\n" + description.slice(0, 49000));
           posts.push({
             company: j.name,
             title: j.title,
@@ -116,7 +119,13 @@ export function Market({
       role,
       location,
       company,
-      posts: posts.sort((a, b) => b.updated.localeCompare(a.updated)),
+      level,
+      mode,
+      posts: [
+        ...new Map(
+          posts.map((p) => [p.url || p.company + p.title + p.location, p]),
+        ).values(),
+      ].sort((a, b) => b.updated.localeCompare(a.updated)),
       time: new Date().toLocaleString(),
       filter: [
         role.trim() || "All roles",
@@ -176,10 +185,35 @@ export function Market({
               ))}
             </select>
           </label>
+          <label>
+            Seniority
+            <select value={level} onChange={(e) => setLevel(e.target.value)}>
+              <option value="">All titles</option>
+              <option value="intern|junior|graduate|entry|associate">
+                Early career
+              </option>
+              <option value="senior|staff|lead|principal|manager">
+                Experienced
+              </option>
+            </select>
+          </label>
+          <label>
+            Work setting
+            <select value={mode} onChange={(e) => setMode(e.target.value)}>
+              <option value="">Any setting</option>
+              <option value="remote">Remote</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="on.?site|in.?office">On-site</option>
+            </select>
+          </label>
           <button className="primary" disabled={!!loading}>
             <Search /> Analyze market
           </button>
         </form>
+        <small>
+          Seniority and work setting filters use explicit words in titles and
+          locations.
+        </small>
         {loading && (
           <div className="row">
             <p role="status">{loading}</p>
@@ -209,6 +243,7 @@ export function Market({
           </div>
         )}
       </section>
+      {!posts.length && <History />}
       {!!posts.length && (
         <>
           <div className="stats">
@@ -295,6 +330,7 @@ export function Market({
           </section>
         </>
       )}
+      {!!posts.length && <History />}
     </>
   );
 }

@@ -39,6 +39,10 @@ app.use(
   express.json({ limit: "64kb" }),
 );
 app.get("/api/jobs", jobs);
+app.get(["/api/history", "/api/collect"], async (req, res) => {
+  if (!process.env.DATABASE_URL) return res.json({ days: [] });
+  return (await import("./api/history.js")).default(req, res);
+});
 const input = z
   .object({
     hours: z.number().int().min(1).max(40),

@@ -1,0 +1,2214 @@
+{
+  "summary": {
+    "count": 240,
+    "p50ms": 6.906500000000051,
+    "p95ms": 9.71589999999992,
+    "rssDeltaMB": 104.226816,
+    "keyword": {
+      "tp": 66,
+      "fp": 64,
+      "fn": 46,
+      "tn": 64,
+      "precision": 0.5076923076923077,
+      "recall": 0.5892857142857143,
+      "f1": 0.5454545454545454,
+      "falsePositiveRate": 0.5,
+      "falseNegativeRate": 0.4107142857142857
+    },
+    "alias": {
+      "tp": 64,
+      "fp": 0,
+      "fn": 48,
+      "tn": 128,
+      "precision": 1,
+      "recall": 0.5714285714285714,
+      "f1": 0.7272727272727273,
+      "falsePositiveRate": 0,
+      "falseNegativeRate": 0.42857142857142855
+    },
+    "semantic": {
+      "tp": 107,
+      "fp": 77,
+      "fn": 5,
+      "tn": 51,
+      "precision": 0.5815217391304348,
+      "recall": 0.9553571428571429,
+      "f1": 0.722972972972973,
+      "falsePositiveRate": 0.6015625,
+      "falseNegativeRate": 0.044642857142857144
+    },
+    "hybrid": {
+      "tp": 109,
+      "fp": 22,
+      "fn": 3,
+      "tn": 106,
+      "precision": 0.8320610687022901,
+      "recall": 0.9732142857142857,
+      "f1": 0.897119341563786,
+      "falsePositiveRate": 0.171875,
+      "falseNegativeRate": 0.026785714285714284
+    }
+  },
+  "rows": [
+    {
+      "name": "SQL",
+      "text": "Used SQL on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "SQL project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "Completed coursework in SQL.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "Maintained a project using SQL.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "I merged order tables using left joins.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "Last summer I optimized database queries.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "Portfolio project where I merged order tables using left joins and optimized database queries.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "No experience with SQL.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "SQL",
+      "text": "I plan to learn SQL next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "SQL",
+      "text": "My manager used SQL.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "SQL",
+      "text": "I was recruiting SQL developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "SQL",
+      "text": "Organized travel for a conference on query execution plans.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "I ordered training books on query execution plans.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "SQL",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Java",
+      "text": "Used Java on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Java",
+      "text": "Java project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Java",
+      "text": "Completed coursework in Java.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": false,
+      "hybrid": true
+    },
+    {
+      "name": "Java",
+      "text": "Maintained a project using Java.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": false,
+      "hybrid": true
+    },
+    {
+      "name": "Java",
+      "text": "I implemented a Spring Boot service.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Java",
+      "text": "Last summer I profiled JVM memory.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Java",
+      "text": "Portfolio project where I implemented a Spring Boot service and profiled JVM memory.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Java",
+      "text": "No experience with Java.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Java",
+      "text": "I plan to learn Java next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Java",
+      "text": "My manager used Java.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Java",
+      "text": "I was recruiting Java developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Java",
+      "text": "Organized travel for a conference on JVM garbage collectors.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Java",
+      "text": "I ordered training books on JVM garbage collectors.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Java",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Java",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "REST APIs",
+      "text": "Used REST APIs on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "REST APIs",
+      "text": "REST APIs project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "REST APIs",
+      "text": "Completed coursework in REST APIs.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "REST APIs",
+      "text": "Maintained a project using REST APIs.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "REST APIs",
+      "text": "I delivered JSON resources over HTTP.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "REST APIs",
+      "text": "Last summer I designed GET and POST routes.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "REST APIs",
+      "text": "Portfolio project where I delivered JSON resources over HTTP and designed GET and POST routes.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "REST APIs",
+      "text": "No experience with REST APIs.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "REST APIs",
+      "text": "I plan to learn REST APIs next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "REST APIs",
+      "text": "My manager used REST APIs.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "REST APIs",
+      "text": "I was recruiting REST APIs developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "REST APIs",
+      "text": "Organized travel for a conference on HTTP response codes.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "REST APIs",
+      "text": "I ordered training books on HTTP response codes.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "REST APIs",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "REST APIs",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Docker",
+      "text": "Used Docker on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "Docker project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "Completed coursework in Docker.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "Maintained a project using Docker.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "I packaged a service into a container image.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "Last summer I authored multi-stage Dockerfiles.",
+      "label": 1,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "Portfolio project where I packaged a service into a container image and authored multi-stage Dockerfiles.",
+      "label": 1,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "No experience with Docker.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Docker",
+      "text": "I plan to learn Docker next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Docker",
+      "text": "My manager used Docker.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Docker",
+      "text": "I was recruiting Docker developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Docker",
+      "text": "Organized travel for a conference on container builds.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "I ordered training books on container builds.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Docker",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Used Kubernetes on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Kubernetes project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Completed coursework in Kubernetes.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Maintained a project using Kubernetes.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Kubernetes",
+      "text": "I managed cluster rollouts with Helm.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Last summer I debugged crashing pods.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Portfolio project where I managed cluster rollouts with Helm and debugged crashing pods.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Kubernetes",
+      "text": "No experience with Kubernetes.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Kubernetes",
+      "text": "I plan to learn Kubernetes next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Kubernetes",
+      "text": "My manager used Kubernetes.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Kubernetes",
+      "text": "I was recruiting Kubernetes developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Organized travel for a conference on pod scheduling.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Kubernetes",
+      "text": "I ordered training books on pod scheduling.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "CI/CD",
+      "text": "Used CI/CD on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "CI/CD",
+      "text": "CI/CD project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "CI/CD",
+      "text": "Completed coursework in CI/CD.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "CI/CD",
+      "text": "Maintained a project using CI/CD.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "CI/CD",
+      "text": "I automated builds on each commit.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "CI/CD",
+      "text": "Last summer I configured deployment workflows.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "CI/CD",
+      "text": "Portfolio project where I automated builds on each commit and configured deployment workflows.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "CI/CD",
+      "text": "No experience with CI/CD.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "CI/CD",
+      "text": "I plan to learn CI/CD next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "CI/CD",
+      "text": "My manager used CI/CD.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "CI/CD",
+      "text": "I was recruiting CI/CD developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "CI/CD",
+      "text": "Organized travel for a conference on release automation.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "CI/CD",
+      "text": "I ordered training books on release automation.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "CI/CD",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "CI/CD",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "Used Machine learning on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Machine learning",
+      "text": "Machine learning project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Machine learning",
+      "text": "Completed coursework in Machine learning.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Machine learning",
+      "text": "Maintained a project using Machine learning.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Machine learning",
+      "text": "I trained a fraud classifier.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Machine learning",
+      "text": "Last summer I validated regression models.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Machine learning",
+      "text": "Portfolio project where I trained a fraud classifier and validated regression models.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Machine learning",
+      "text": "No experience with Machine learning.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "I plan to learn Machine learning next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "My manager used Machine learning.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "I was recruiting Machine learning developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "Organized travel for a conference on predictive algorithms.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "I ordered training books on predictive algorithms.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Machine learning",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Data visualization",
+      "text": "Used Data visualization on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data visualization",
+      "text": "Data visualization project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data visualization",
+      "text": "Completed coursework in Data visualization.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data visualization",
+      "text": "Maintained a project using Data visualization.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data visualization",
+      "text": "I plotted sales trends in Tableau.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data visualization",
+      "text": "Last summer I built interactive charts.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data visualization",
+      "text": "Portfolio project where I plotted sales trends in Tableau and built interactive charts.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data visualization",
+      "text": "No experience with Data visualization.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Data visualization",
+      "text": "I plan to learn Data visualization next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Data visualization",
+      "text": "My manager used Data visualization.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Data visualization",
+      "text": "I was recruiting Data visualization developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Data visualization",
+      "text": "Organized travel for a conference on visual reporting.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data visualization",
+      "text": "I ordered training books on visual reporting.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data visualization",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Data visualization",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Data analysis",
+      "text": "Used Data analysis on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data analysis",
+      "text": "Data analysis project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data analysis",
+      "text": "Completed coursework in Data analysis.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data analysis",
+      "text": "Maintained a project using Data analysis.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data analysis",
+      "text": "I explored sales datasets for seasonality.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data analysis",
+      "text": "Last summer I calculated churn by cohort.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Data analysis",
+      "text": "Portfolio project where I explored sales datasets for seasonality and calculated churn by cohort.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data analysis",
+      "text": "No experience with Data analysis.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Data analysis",
+      "text": "I plan to learn Data analysis next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Data analysis",
+      "text": "My manager used Data analysis.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Data analysis",
+      "text": "I was recruiting Data analysis developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Data analysis",
+      "text": "Organized travel for a conference on exploratory statistics.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Data analysis",
+      "text": "I ordered training books on exploratory statistics.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Data analysis",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Data analysis",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "React",
+      "text": "Used React on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "React project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "Completed coursework in React.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "Maintained a project using React.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "I composed a page from JSX components.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "Last summer I wrote custom hooks for form state.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "Portfolio project where I composed a page from JSX components and wrote custom hooks for form state.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "No experience with React.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "React",
+      "text": "I plan to learn React next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "React",
+      "text": "My manager used React.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "React",
+      "text": "I was recruiting React developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "React",
+      "text": "Organized travel for a conference on JSX component design.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "I ordered training books on JSX component design.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "React",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Python",
+      "text": "Used Python on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "Python project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "Completed coursework in Python.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "Maintained a project using Python.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "I automated reporting with pandas.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "Last summer I implemented Django views.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "Portfolio project where I automated reporting with pandas and implemented Django views.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "No experience with Python.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Python",
+      "text": "I plan to learn Python next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Python",
+      "text": "My manager used Python.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Python",
+      "text": "I was recruiting Python developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Python",
+      "text": "Organized travel for a conference on Flask web development.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "I ordered training books on Flask web development.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Python",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Unit testing",
+      "text": "Used Unit testing on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Unit testing",
+      "text": "Unit testing project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Unit testing",
+      "text": "Completed coursework in Unit testing.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Unit testing",
+      "text": "Maintained a project using Unit testing.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Unit testing",
+      "text": "I wrote assertions for isolated functions.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Unit testing",
+      "text": "Last summer I mocked dependencies in Jest.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Unit testing",
+      "text": "Portfolio project where I wrote assertions for isolated functions and mocked dependencies in Jest.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Unit testing",
+      "text": "No experience with Unit testing.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Unit testing",
+      "text": "I plan to learn Unit testing next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Unit testing",
+      "text": "My manager used Unit testing.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Unit testing",
+      "text": "I was recruiting Unit testing developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Unit testing",
+      "text": "Organized travel for a conference on isolated specification tests.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Unit testing",
+      "text": "I ordered training books on isolated specification tests.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Unit testing",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Unit testing",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "AWS",
+      "text": "Used AWS on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "AWS",
+      "text": "AWS project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "AWS",
+      "text": "Completed coursework in AWS.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "AWS",
+      "text": "Maintained a project using AWS.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "AWS",
+      "text": "I set up S3 lifecycle policies.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "AWS",
+      "text": "Last summer I deployed workloads to Lambda.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "AWS",
+      "text": "Portfolio project where I set up S3 lifecycle policies and deployed workloads to Lambda.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "AWS",
+      "text": "No experience with AWS.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "AWS",
+      "text": "I plan to learn AWS next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "AWS",
+      "text": "My manager used AWS.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "AWS",
+      "text": "I was recruiting AWS developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "AWS",
+      "text": "Organized travel for a conference on EC2 instance types.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "AWS",
+      "text": "I ordered training books on EC2 instance types.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "AWS",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "AWS",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Leadership",
+      "text": "Used Leadership on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Leadership",
+      "text": "Leadership project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Leadership",
+      "text": "Completed coursework in Leadership.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Leadership",
+      "text": "Maintained a project using Leadership.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Leadership",
+      "text": "I mentored new team members.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Leadership",
+      "text": "Last summer I coached a team through reorganization.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Leadership",
+      "text": "Portfolio project where I mentored new team members and coached a team through reorganization.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Leadership",
+      "text": "No experience with Leadership.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Leadership",
+      "text": "I plan to learn Leadership next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Leadership",
+      "text": "My manager used Leadership.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Leadership",
+      "text": "I was recruiting Leadership developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Leadership",
+      "text": "Organized travel for a conference on team supervision.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Leadership",
+      "text": "I ordered training books on team supervision.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Leadership",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Leadership",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Communication",
+      "text": "Used Communication on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Communication",
+      "text": "Communication project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Communication",
+      "text": "Completed coursework in Communication.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Communication",
+      "text": "Maintained a project using Communication.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Communication",
+      "text": "I presented results to directors.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Communication",
+      "text": "Last summer I explained design choices to customers.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Communication",
+      "text": "Portfolio project where I presented results to directors and explained design choices to customers.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Communication",
+      "text": "No experience with Communication.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Communication",
+      "text": "I plan to learn Communication next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Communication",
+      "text": "My manager used Communication.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Communication",
+      "text": "I was recruiting Communication developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Communication",
+      "text": "Organized travel for a conference on public speaking.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Communication",
+      "text": "I ordered training books on public speaking.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Communication",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Communication",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Collaboration",
+      "text": "Used Collaboration on a production service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Collaboration",
+      "text": "Collaboration project at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Collaboration",
+      "text": "Completed coursework in Collaboration.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Collaboration",
+      "text": "Maintained a project using Collaboration.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Collaboration",
+      "text": "I coordinated work across departments.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Collaboration",
+      "text": "Last summer I partnered with peers on delivery.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Collaboration",
+      "text": "Portfolio project where I coordinated work across departments and partnered with peers on delivery.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Collaboration",
+      "text": "No experience with Collaboration.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Collaboration",
+      "text": "I plan to learn Collaboration next year.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Collaboration",
+      "text": "My manager used Collaboration.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Collaboration",
+      "text": "I was recruiting Collaboration developers.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Collaboration",
+      "text": "Organized travel for a conference on team dynamics.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Collaboration",
+      "text": "I ordered training books on team dynamics.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Collaboration",
+      "text": "Managed a retail store inventory.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Collaboration",
+      "text": "Filed tax documents for a publisher.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    }
+  ]
+}

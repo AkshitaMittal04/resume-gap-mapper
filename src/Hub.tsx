@@ -1,3 +1,4 @@
+import { Paths, Overview } from "./Outlook";
 import { useState } from "react";
 import { Market } from "./Market";
 import { Tracker, Progress } from "./Organizer";
@@ -15,6 +16,8 @@ import type { Report } from "./main";
 import type { Application, Activity, Opening } from "./career";
 import type { useShelf } from "./Organizer";
 export type Sample = {
+  mode: string;
+  level: string;
   role: string;
   location: string;
   company: string;
@@ -30,8 +33,10 @@ const panels = [
   ["GitHub projects", GitBranch],
   ["Mock interview", MessagesSquare],
   ["Resume versions", Files],
+  ["Career paths", GitBranch],
 ] as const;
 export function Hub({
+  resume,
   sync,
   report,
   tab,
@@ -44,6 +49,7 @@ export function Hub({
   sample,
   setSample,
 }: {
+  resume: string;
   sync: ReturnType<typeof import("./useCareer").useCareer>["sync"];
   report: Report;
   tab: number;
@@ -52,7 +58,7 @@ export function Hub({
   useJob: (j: Opening) => void;
   apps: ReturnType<typeof useShelf<Application>>;
   activity: ReturnType<typeof useShelf<Activity>>;
-  record: (kind: string, skill: string) => void;
+  record: (kind: string, skill: string, summary?: string) => void;
   sample?: Sample;
   setSample: (s: Sample) => void;
 }) {
@@ -75,6 +81,9 @@ export function Hub({
           {report.id ? "Back to report" : "Analyzer"}
         </button>
       </div>
+      {(apps.items.length > 0 || activity.items.length > 0) && (
+        <Overview apps={apps.items} log={activity.items} change={change} />
+      )}
       <div className="hub-menu">
         {panels.map(([label, Icon], i) => (
           <button
@@ -90,6 +99,9 @@ export function Hub({
       {(tab === 1 || tab === 2 || sync.retry) && (
         <div className="row hub-context">
           <span role="status">{sync.message}</span>
+          {sync.recover && (
+            <button onClick={sync.recover}>Download unsaved copy</button>
+          )}
           {sync.retry && <button onClick={sync.retry}>Retry sync</button>}
           {sync.importGuest && (
             <button onClick={sync.importGuest}>Import guest data</button>
@@ -140,10 +152,12 @@ export function Hub({
           <p className="hub-context">
             Current report · <strong>{report.title || "Untitled role"}</strong>
           </p>
-          {tab === 3 ? (
+          {tab === 6 ? (
+            <Paths resume={resume} report={report} />
+          ) : tab === 3 ? (
             <Projects report={report} record={record} log={activity.items} />
           ) : tab === 4 ? (
-            <Interview report={report} record={record} />
+            <Interview log={activity.items} report={report} record={record} />
           ) : (
             <Versions report={report} />
           )}

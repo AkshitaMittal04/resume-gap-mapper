@@ -13,12 +13,25 @@ export function hydrate(r: Report): Report {
         aliases: [],
       }),
       ...s,
+      ...(s.options
+        ? {
+            aliases: s.options.flatMap(
+              (name) => catalog.find((c) => c.name === name)?.aliases ?? [name],
+            ),
+          }
+        : {}),
       evidence: "",
       request: "",
     })),
   };
 }
-const slim = ({ name, weight, matched }: Skill) => ({ name, weight, matched });
+const slim = ({ name, weight, matched, options, years }: Skill) => ({
+  name,
+  weight,
+  matched,
+  options,
+  years,
+});
 function clean(r: Report) {
   return {
     id: r.id,

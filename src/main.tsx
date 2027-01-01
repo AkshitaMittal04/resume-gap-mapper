@@ -25,7 +25,7 @@ import { Practice, type Levels } from "./Practice.tsx";
 import { Cloud } from "./Cloud";
 import { roleFrom, type Role } from "./insights";
 import "./workspace.css";
-import { analyze, score, type Skill } from "./engine";
+import { evidenceKind, analyze, score, type Skill } from "./engine";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
 import "./style.css";
@@ -94,12 +94,14 @@ function App() {
   });
   const interviewDemo =
     !!demo && new URLSearchParams(location.search).get("hub") === "interview";
+  const pathsDemo =
+    !!demo && new URLSearchParams(location.search).get("hub") === "paths";
   const [cv, setCv] = useState(demo ? sample[0] : ""),
     [jd, setJd] = useState(demo ? sample[1] : ""),
     [page, show] = useState(
       location.search.includes("dashboard=1")
         ? "saved"
-        : interviewDemo
+        : interviewDemo || pathsDemo
           ? "hub"
           : demo
             ? "report"
@@ -115,11 +117,18 @@ function App() {
     [filter, choose] = useState("All"),
     [busy, wait] = useState(false);
   const { apps, activity, sync } = useCareer();
-  const [tab, chooseTab] = useState(interviewDemo ? 4 : 0),
+  const [tab, chooseTab] = useState(pathsDemo ? 6 : interviewDemo ? 4 : 0),
     [market, setMarket] = useState<Sample>(),
     [downloading, download] = useState(false);
-  function record(kind: string, skill: string) {
+  function record(kind: string, skill: string, summary?: string) {
     const date = day();
+    if (summary)
+      return activity.save([
+        { kind, skill, date, summary },
+        ...activity.items.filter(
+          (a) => !(a.kind === kind && a.skill === skill && a.date === date),
+        ),
+      ]);
     if (
       !activity.items.some(
         (x) => x.kind === kind && x.skill === skill && x.date === date,
@@ -266,6 +275,7 @@ function App() {
       <main>
         {page === "hub" ? (
           <Hub
+            resume={activeId === r.id ? cv : ""}
             key={sync.owner || "guest"}
             sync={sync}
             report={r}
@@ -472,9 +482,10 @@ function App() {
                 "GitHub projects",
                 "Mock interview",
                 "Resume versions",
+                "Career paths",
                 "Market trends",
               ].map((name, i) => (
-                <button key={name} onClick={() => openHub(i === 3 ? 0 : i + 3)}>
+                <button key={name} onClick={() => openHub(i === 4 ? 0 : i + 3)}>
                   {name}
                 </button>
               ))}
@@ -527,6 +538,23 @@ function App() {
                     </a>
                   </div>
                 )}
+                {demo?.id === r.id && (
+                  <details className="explain">
+                    <summary>60-second tour · no model download needed</summary>
+                    <p>
+                      1. Expand the score explanation below and inspect an
+                      excerpt.
+                    </p>
+                    <p>
+                      2. Open Career paths and increase your study budget to
+                      compare outcomes.
+                    </p>
+                    <p>
+                      3. Try a lightweight mock interview or a coding exercise.
+                    </p>
+                    <a href="/?demo=1&hub=paths">Compare career paths →</a>
+                  </details>
+                )}
                 <section className="summary">
                   <strong>{skills.length ? score(skills) + "%" : "—"}</strong>
                   <div>
@@ -553,6 +581,35 @@ function App() {
                     {busy ? "Planning…" : "Build roadmap"} <ArrowRight />
                   </button>
                 </section>
+                {skills.length > 0 && (
+                  <details className="explain">
+                    <summary>
+                      How we calculated {score(skills)}% coverage
+                    </summary>
+                    <p>
+                      {skills
+                        .filter((x) => x.matched)
+                        .reduce((n, x) => n + x.weight, 0)}{" "}
+                      of {skills.reduce((n, x) => n + x.weight, 0)} points.
+                      Required items earn 2 points, preferred items 1.
+                      Alternatives count once. Years require an explicit
+                      duration in the same passage.
+                    </p>
+                    <p>
+                      Evidence labels describe the wording. A mention alone does
+                      not establish proficiency. Check the excerpts below and
+                      correct any matches.
+                    </p>
+                    {skills.map((x) => (
+                      <p key={x.name}>
+                        <b>{x.options?.join(" or ") || x.name}</b> ·{" "}
+                        {x.matched ? x.weight : 0}/{x.weight} ·{" "}
+                        {evidenceKind(x.evidence)}
+                        {x.years ? " · " + x.years + " years requested" : ""}
+                      </p>
+                    ))}
+                  </details>
+                )}
                 {skills.length > 0 && (
                   <section className="breakdown">
                     <h2>Coverage by skill area</h2>
@@ -604,7 +661,18 @@ function App() {
                     (s.matched ? "Matched" : "Missing") === filter ? (
                       <div className="skill" key={s.name}>
                         <details>
-                          <summary>{s.name}</summary>
+                          <summary>{s.options?.join(" or ") || s.name}</summary>
+                          <p>
+                            {evidenceKind(s.evidence)}
+                            {s.years
+                              ? " · " + s.years + " years requested"
+                              : ""}
+                          </p>
+                          {s.options && (
+                            <p>
+                              One alternative is enough. The plan uses {s.name}.
+                            </p>
+                          )}
                           <p>Job · {s.request || "Excerpt unavailable"}</p>
                           <p>Resume · {s.evidence || "No excerpt available"}</p>
                         </details>

@@ -18,6 +18,8 @@ const skill = z
   .object({
     name: z.string().min(1).max(60),
     matched: z.boolean(),
+    options: z.array(z.string().min(1).max(60)).max(40).optional(),
+    years: z.number().int().min(1).max(99).optional(),
     weight: z.union([z.literal(1), z.literal(2)]),
   })
   .strict();

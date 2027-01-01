@@ -53,6 +53,9 @@ function Intro() {
             Explore a sample report <ArrowRight />
           </a>
         </div>
+        <small>
+          Choose a job → Review evidence → Plan your week → Practice
+        </small>
       </div>
       <div className="preview-stage">
         <div className="preview-sheet">

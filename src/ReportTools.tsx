@@ -1,3 +1,5 @@
+import { Challenge } from "./Challenge";
+import { suspectClaim } from "./claims";
 import { TechnicalReview } from "./TechnicalReview";
 import { useState, useEffect, useRef } from "react";
 import { compareRevision, feedback, type Activity } from "./career";
@@ -394,11 +396,13 @@ function Coach({
   );
 }
 export function Interview({
+  log,
   report,
   record,
 }: {
   report: Report;
-  record: RecordActivity;
+  record: (kind: string, skill: string, summary?: string) => void;
+  log: Activity[];
 }) {
   const skills = [...report.skills].sort(
     (a, b) => Number(a.matched) - Number(b.matched) || b.weight - a.weight,
@@ -407,21 +411,40 @@ export function Interview({
     [round, step] = useState(-1),
     [answer, type] = useState(""),
     [submitted, submit] = useState(false);
+  const [mode, difficulty] = useState("Standard"),
+    [light, lite] = useState(false);
   const [history, add] = useState<ReturnType<typeof feedback>[]>([]);
   const result = history[round];
   const question =
     round === 0
-      ? "For the " +
-        (report.title || "target") +
-        " role, describe how you used or would use " +
-        skill +
-        " to solve a concrete problem."
+      ? mode === "Foundation"
+        ? "Explain " +
+          skill +
+          " to a new teammate. When would it help in a " +
+          report.title +
+          " role?"
+        : mode === "Advanced"
+          ? "Design a solution using " +
+            skill +
+            " for a " +
+            report.title +
+            " role with tenfold growth. Which bottleneck would you measure first?"
+          : "For the " +
+            (report.title || "target") +
+            " role, describe how you used or would use " +
+            skill +
+            " to solve a concrete problem."
       : round === 1
         ? history[0]?.follow
-        : practice.get(skill)?.[2] ||
-          "How would you test your solution with " +
+        : history[1]?.checks.some((c) => c.name === "Evidence" && !c.pass) &&
+            !history[0]?.follow.includes("verify")
+          ? "What concrete test would expose a failure in your " +
             skill +
-            " under failure conditions?";
+            " approach? Describe the expected result."
+          : practice.get(skill)?.[2] ||
+            "How would you test your solution with " +
+              skill +
+              " under failure conditions?";
   function start() {
     add([]);
     step(0);
@@ -454,9 +477,38 @@ export function Interview({
               ))}
             </select>
           </label>
+          <label>
+            Difficulty
+            <select value={mode} onChange={(e) => difficulty(e.target.value)}>
+              {["Foundation", "Standard", "Advanced"].map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label className="lite">
+            <input
+              type="checkbox"
+              checked={light}
+              onChange={(e) => lite(e.target.checked)}
+            />{" "}
+            Lightweight mode · skip both AI downloads
+          </label>
           <button className="primary" onClick={start}>
             Start mock interview
           </button>
+          <Challenge />
+          <h3>Recent practice</h3>
+          {log
+            .filter((a) => a.kind === "Mock interview")
+            .slice(0, 5)
+            .map((x, i) => (
+              <p key={i}>
+                {x.date} · {x.skill} · {x.summary || "Complete"}
+              </p>
+            ))}
+          <small>
+            Only practice summaries are saved. Answers stay in this tab.
+          </small>
         </>
       ) : (
         <>
@@ -492,9 +544,34 @@ export function Interview({
                 className="primary"
                 disabled={answer.trim().length < 20}
                 onClick={() => {
-                  add([...history, feedback(answer, skill)]);
+                  const next = feedback(answer, skill);
+                  if (suspectClaim(skill, answer))
+                    next.follow =
+                      "What small experiment could disprove your claim about " +
+                      skill +
+                      "? State your prediction.";
+                  const all = [...history, next];
+                  add(all);
                   submit(true);
-                  if (round === 2) record("Mock interview", skill);
+                  if (round === 2) {
+                    const checks = all.flatMap((h) => h.checks);
+                    const weakest = next.checks
+                      .map((c) => c.name)
+                      .sort(
+                        (a, b) =>
+                          checks.filter((c) => c.pass && c.name === a).length -
+                          checks.filter((c) => c.pass && c.name === b).length,
+                      )[0];
+                    record(
+                      "Mock interview",
+                      skill,
+                      mode +
+                        " · " +
+                        checks.filter((c) => c.pass).length +
+                        "/12 structure cues · Review " +
+                        weakest,
+                    );
+                  }
                 }}
               >
                 Review my answer
@@ -516,24 +593,42 @@ export function Interview({
               >
                 Revise answer
               </button>
-              <TechnicalReview
-                key={"technical" + round}
-                question={question}
-                skill={skill}
-                answer={answer}
-              />
-              <Coach
-                onTip={(tip) => {
-                  if (round === 0)
-                    add((h) =>
-                      h.map((r, i) => (i === 0 ? { ...r, follow: tip } : r)),
-                    );
-                }}
-                key={round}
-                question={question}
-                answer={answer}
-                skill={skill}
-              />
+              {!light && (
+                <>
+                  <TechnicalReview
+                    key={"technical" + round}
+                    question={question}
+                    skill={skill}
+                    answer={answer}
+                  />
+                  <Coach
+                    onTip={(tip) => {
+                      if (round === 0)
+                        add((h) =>
+                          h.map((r, i) =>
+                            i === 0 ? { ...r, follow: tip } : r,
+                          ),
+                        );
+                    }}
+                    key={round}
+                    question={question}
+                    answer={answer}
+                    skill={skill}
+                  />
+                </>
+              )}
+              <details className="explain">
+                <summary>Example answer structure</summary>
+                <p>
+                  For a {report.title} project, I would start with a small
+                  reproducible problem, compare {skill} with a simpler
+                  alternative, then run both against the same inputs. I would
+                  include one failure case and report the measured difference.
+                </p>
+                <small>
+                  Adapt this to your own work and use only verified results.
+                </small>
+              </details>
               <h3>Answer feedback</h3>
               {result.checks.map((c) => (
                 <p key={c.name}>

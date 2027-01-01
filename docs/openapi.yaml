@@ -1,0 +1,91 @@
+openapi: 3.1.0
+info:
+  title: Resume Gap Mapper core API
+  version: 1.0.0
+servers:
+  - url: https://resume-gap-mapper.vercel.app
+paths:
+  /api/jobs:
+    get:
+      summary: List jobs on an allowlisted board or read one public description
+      parameters:
+        - {name: company, in: query, required: true, schema: {type: string}, example: stripe}
+        - {name: id, in: query, schema: {type: string}}
+      responses:
+        '200': {description: Jobs array or individual posting with plain text}
+        '400': {description: Unknown board or malformed id}
+        '404': {description: Closed posting}
+        '502': {description: Upstream unavailable}
+  /api/history:
+    get:
+      summary: Read daily public engineering snapshots in descending UTC date order
+      responses:
+        '200': {description: Days containing employer names and posting metadata with skill mentions}
+        '503': {description: Snapshot service unavailable}
+  /api/collect:
+    get:
+      summary: Refresh the current UTC daily snapshot
+      security: [{scheduler: []}]
+      responses:
+        '200': {description: Counts and elapsed time}
+        '403': {description: Scheduler credential required}
+        '503': {description: Upstream or database failure}
+  /api/plan:
+    post:
+      summary: Schedule skills with prerequisite ordering
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hours, skills]
+              additionalProperties: false
+              properties:
+                hours: {type: integer, minimum: 1, maximum: 40}
+                skills:
+                  type: array
+                  minItems: 1
+                  maxItems: 250
+                  items:
+                    type: object
+                    required: [name, matched, weight]
+                    additionalProperties: false
+                    properties:
+                      name: {type: string, minLength: 1, maxLength: 60}
+                      matched: {type: boolean}
+                      weight: {type: integer, enum: [1, 2]}
+                      level: {type: integer, enum: [0, 1, 2]}
+      responses:
+        '200': {description: Coverage and scheduled steps}
+        '400': {description: Invalid input or duplicate skills}
+  /api/account:
+    parameters:
+      - {name: op, in: query, required: true, schema: {type: string, enum: [career]}}
+    get:
+      summary: Read current career workspace or guest status
+      responses:
+        '200': {description: Workspace with owner and version or null guest user}
+    post:
+      summary: Save a signed-in user's workspace using the current version and same origin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [owner, version, apps, activity]
+              properties:
+                owner: {type: string}
+                version: {type: integer, minimum: 0}
+                apps: {type: array, maxItems: 500, items: {type: object}}
+                activity: {type: array, maxItems: 3000, items: {type: object}}
+      responses:
+        '200': {description: New workspace version}
+        '400': {description: Invalid payload}
+        '401': {description: Sign-in required}
+        '403': {description: Invalid origin or content type}
+        '409': {description: Stale version}
+components:
+  securitySchemes:
+    scheduler: {type: http, scheme: bearer}

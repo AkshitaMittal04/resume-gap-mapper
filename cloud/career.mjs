@@ -26,6 +26,7 @@ export const workspace = z
       .array(
         z
           .object({
+            summary: z.string().max(150).optional(),
             kind: z.string().min(1).max(60),
             skill: z.string().max(100),
             date: z.string().date(),

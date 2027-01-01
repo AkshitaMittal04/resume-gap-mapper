@@ -135,6 +135,26 @@ export function useCareer() {
       activity: activity.sort((a, b) => b.date.localeCompare(a.date)),
     });
   }
+  function recover() {
+    if (!state.current) return;
+    const url = URL.createObjectURL(
+      new Blob(
+        [
+          JSON.stringify(
+            { apps: state.current.apps, activity: state.current.activity },
+            null,
+            2,
+          ),
+        ],
+        { type: "application/json" },
+      ),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "career-unsaved.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   return {
     apps: cloud
       ? {
@@ -152,6 +172,7 @@ export function useCareer() {
       : guestLog,
     sync: {
       message,
+      recover: failed ? recover : undefined,
       retry: failed ? flush : undefined,
       importGuest: canImport ? importGuest : undefined,
       owner: cloud?.owner,

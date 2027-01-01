@@ -18,7 +18,12 @@ export type Application = {
   url: string;
   notes: string;
 };
-export type Activity = { date: string; kind: string; skill: string };
+export type Activity = {
+  summary?: string;
+  date: string;
+  kind: string;
+  skill: string;
+};
 export function day(d = new Date()) {
   return [
     d.getFullYear(),

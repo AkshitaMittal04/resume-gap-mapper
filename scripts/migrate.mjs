@@ -1,3 +1,4 @@
+import { marketSchema } from "../cloud/market.mjs";
 import { schema } from "../cloud/career.mjs";
 import { getMigrations } from "better-auth/db/migration";
 import { db, options } from "../cloud/config.mjs";
@@ -12,6 +13,7 @@ try {
     "CREATE INDEX IF NOT EXISTS rgm_recent ON rgm_reports(owner_id,updated_at DESC)",
   );
   await db.query(schema);
+  await db.query(marketSchema);
   console.log(
     "Verified tables:",
     (

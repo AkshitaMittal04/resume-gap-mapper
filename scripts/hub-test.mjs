@@ -147,7 +147,7 @@ try {
   await p.getByRole("button", { name: "Track application" }).first().click();
   await p.getByLabel("Deadline").fill("2025-01-15");
   await click("Add application");
-  await p.getByText(/Overdue/).waitFor();
+  await p.locator(".application").getByText(/Overdue/).waitFor();
   await click("Edit");
   await p
     .getByRole("combobox", { name: "Stage", exact: true })

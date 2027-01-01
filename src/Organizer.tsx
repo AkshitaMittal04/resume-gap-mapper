@@ -250,7 +250,7 @@ export function Progress({
   const awards: [string, boolean, string][] = [
     ["First step", !!log.length, "Log one activity"],
     [
-      "Interview ready",
+      "First rehearsal",
       log.some((x) => x.kind === "Mock interview"),
       "Finish one practice interview",
     ],
@@ -332,7 +332,7 @@ export function Progress({
         </div>
         {log.slice(0, 15).map((x, i) => (
           <p key={i}>
-            {x.date} · {x.kind} · {x.skill}
+            {x.date} · {x.kind} · {x.skill} {x.summary}
           </p>
         ))}
         <small>Editing a report leaves completed activity intact.</small>

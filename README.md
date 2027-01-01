@@ -1,5 +1,37 @@
 # Resume Gap Mapper
 
+[Try the career simulator](https://resume-gap-mapper.vercel.app/?demo=1&hub=paths) · [Practice an interview](https://resume-gap-mapper.vercel.app/?demo=1&hub=interview) · [Explore market history](https://resume-gap-mapper.vercel.app/?hub=market) · [Core API specification](docs/openapi.yaml)
+
+## A one-minute demo
+
+1. Open the sample report and expand the weighted score to inspect individual requirements. Try a job requiring **Go or Rust**. Either language fills that slot. Explicit duration checks require a stated number of years in the same evidence passage. Alternatives and experience dates in complex prose can still require manual correction.
+2. Move the study budget slider in Career paths. A 0/1 knapsack solver chooses skills that maximize total normalized coverage across six illustrative profiles. The scheduler orders selected gaps by prerequisites. Estimated practice time is a planning assumption. Live counts come from a separate sample.
+3. Choose an interview difficulty and Lightweight mode. Try the JavaScript exercise or review your latest daily practice summary. The isolated QuickJS runtime runs in a worker with no browser bindings, an 8 MiB interpreter heap per case, a CPU interruption deadline and a worker timeout. Five public examples offer practice feedback, with no claim to certify competence.
+
+![Study hours and projected coverage for different roles](docs/paths.png)
+
+## System design
+
+```mermaid
+flowchart LR
+  UI[React client] --> Local[OCR and models in browser]
+  UI --> JS[QuickJS worker]
+  UI --> Plan[Express planner]
+  UI --> Jobs[Jobs API]
+  Jobs --> Boards[Greenhouse, Lever, Ashby]
+  UI --> Account[Better Auth and career API]
+  Account --> PG[(Neon PostgreSQL)]
+  Cron[Vercel daily scheduler] --> Collector[Snapshot collector]
+  Collector --> Jobs
+  Collector --> PG
+  UI --> History[Cached history API]
+  History --> PG
+```
+
+Vercel schedules `/api/collect` at 04:00 UTC with a private `CRON_SECRET`. Use a distinct random production secret when self-hosting. Run `node --env-file-if-exists=.env.local scripts/market.mjs` to collect once. Each UTC date has a single snapshot. Repeated collection preserves the larger sample. The job logs duration, failed boards and coverage without resume data. Inspect these logs and the latest date at `/api/history` for missing runs. Only employer metadata and detected skills are retained. The 7, 30 and 90 day views compare available endpoints, with no backfilled history. Counts reflect posting mentions and can change as boards enter or leave the sample.
+
+Workspace writes require an authenticated account and matching version. On conflict, download a copy of unsaved changes before reloading the newer workspace. Reconcile edits manually. Code exercises and interview text are excluded from activity sync.
+
 [Interactive sample report](https://resume-gap-mapper.vercel.app/?demo=1) · [Analyze your resume](https://resume-gap-mapper.vercel.app) · [Continuous integration](https://github.com/AkshitaMittal04/resume-gap-mapper/actions) · [Browser test](scripts/browser-test.mjs)
 
 [![Test and build](https://github.com/AkshitaMittal04/resume-gap-mapper/actions/workflows/check.yml/badge.svg)](https://github.com/AkshitaMittal04/resume-gap-mapper/actions/workflows/check.yml)
@@ -68,6 +100,23 @@ In **Compare roles**, use **Find another job** or add descriptions from text and
 - **Practice.** The interactive prerequisite tree and scheduler use the same graph. Two-question checks adjust next-plan hours by 1.5×, 1× or 0.5×. When a skill-specific quiz is unavailable, the UI labels a broader track check. Semantic interview feedback suggests follow-ups based on topic coverage, without grading factual correctness.
 
 ## Evaluation
+
+### Skill review experiment
+
+Run `npm run benchmark` and `npm run benchmark -- --reserve` after building. Each case asks whether a phrase warrants human review for one skill. The evaluator measures candidate retrieval, not hiring suitability, proof of competence, or general model accuracy.
+
+| Method | Precision | Recall | F1 on 240 development cases | F1 on 24 separate challenge cases |
+|---|---:|---:|---:|---:|
+| Substring | 50.8% | 58.9% | 0.545 | 0.261 |
+| Alias and evidence rules | 100% | 57.1% | 0.727 | 0.300 |
+| MiniLM only | 58.2% | 95.5% | 0.723 | 0.692 |
+| Hybrid review | 83.2% | 97.3% | 0.897 | 0.714 |
+
+The first two metric columns use the development set. All examples are synthetic. The 240 cases repeat 15 patterns across 16 skills. After inspecting the [initial run](docs/benchmark-first.json), filtering references to colleagues and recruitment reduced hybrid false positives from 54 to 22 on those patterns. The [updated run](docs/benchmark.json) measured 6.9 ms median and 9.7 ms p95 per combined evaluation loop with a loaded model on one machine, and 104 MB process RSS change. These timings exclude browser startup and model download.
+
+The [separate challenge run](docs/reserve.json) produced 10 true positives, 6 false positives and 2 misses. Incidental references and paraphrases remain difficult. Keep recommendations reviewable. These examples were authored for this project and have no independent human adjudication. The technical feedback tests cover specific misconceptions and execution cases only.
+
+### Earlier development checks
 
 Run `npm run evaluate` after building. [The full 24-pair dataset and results](docs/evaluation.json) include ambiguous language and hard negatives. Labels indicate whether a phrase deserves skill review. These synthetic development examples are small and were used during tuning. They are not a held-out hiring benchmark.
 

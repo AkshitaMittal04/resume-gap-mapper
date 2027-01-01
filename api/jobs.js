@@ -84,7 +84,12 @@ function feed(company, request) {
 }
 export function jobHandler(request = fetch) {
   return async function jobs(req, res) {
+    const start = Date.now();
     const send = (code, body) => {
+      const ms = Date.now() - start;
+      res.setHeader("Server-Timing", "jobs;dur=" + ms);
+      if (code >= 500 || ms > 5000)
+        console.warn(JSON.stringify({ event: "job-board", code, ms }));
       res.statusCode = code;
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify(body));
