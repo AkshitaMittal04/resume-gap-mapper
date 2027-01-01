@@ -1,3 +1,4 @@
+import { Feedback } from "./Feedback";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -646,6 +647,7 @@ function App() {
                 <section>
                   <div className="row">
                     <h2>Skill evidence</h2>
+                    <Feedback compact page={page} />
                     <select
                       aria-label="Filter skills"
                       value={filter}
@@ -850,6 +852,7 @@ function App() {
         {message && <p role="alert">{message}</p>}
       </main>
       <footer className="site-footer">
+        <Feedback page={page} tab={tab} />
         <a href="/privacy.html">Privacy policy</a>
         <a
           href="https://github.com/AkshitaMittal04/resume-gap-mapper"

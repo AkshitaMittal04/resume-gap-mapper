@@ -71,8 +71,8 @@ try {
   if (process.env.SCREENSHOTS)
     await p.screenshot({ path: "docs/comparison.png", fullPage: true });
   await click("Skill tree & practice");
-  await p.locator("fieldset").first().getByRole("radio").first().check();
-  await p.locator("fieldset").last().getByRole("radio").first().check();
+  await p.locator("fieldset:visible").first().getByRole("radio").first().check();
+  await p.locator("fieldset:visible").last().getByRole("radio").first().check();
   await p.getByText(/\/2 ·/).waitFor();
   await p.getByText(/Code challenge/).click();
   for (const name of [

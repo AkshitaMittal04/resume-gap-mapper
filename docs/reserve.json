@@ -1,9 +1,9 @@
 {
   "summary": {
     "count": 24,
-    "p50ms": 7.733499999999935,
-    "p95ms": 124.29920000000004,
-    "rssDeltaMB": 87.867392,
+    "p50ms": 8.789499999999975,
+    "p95ms": 134.68549999999993,
+    "rssDeltaMB": 88.301568,
     "keyword": {
       "tp": 3,
       "fp": 8,
@@ -17,13 +17,13 @@
     },
     "alias": {
       "tp": 3,
-      "fp": 5,
+      "fp": 0,
       "fn": 9,
-      "tn": 7,
-      "precision": 0.375,
+      "tn": 12,
+      "precision": 1,
       "recall": 0.25,
-      "f1": 0.3,
-      "falsePositiveRate": 0.4166666666666667,
+      "f1": 0.4,
+      "falsePositiveRate": 0,
       "falseNegativeRate": 0.75
     },
     "semantic": {
@@ -38,15 +38,15 @@
       "falseNegativeRate": 0.25
     },
     "hybrid": {
-      "tp": 10,
-      "fp": 6,
-      "fn": 2,
-      "tn": 6,
-      "precision": 0.625,
-      "recall": 0.8333333333333334,
-      "f1": 0.7142857142857143,
-      "falsePositiveRate": 0.5,
-      "falseNegativeRate": 0.16666666666666666
+      "tp": 12,
+      "fp": 1,
+      "fn": 0,
+      "tn": 11,
+      "precision": 0.9230769230769231,
+      "recall": 1,
+      "f1": 0.96,
+      "falsePositiveRate": 0.08333333333333333,
+      "falseNegativeRate": 0
     }
   },
   "rows": [
@@ -91,9 +91,9 @@
       "text": "Tracked tickets for the React team without touching code.",
       "label": 0,
       "keyword": true,
-      "alias": true,
+      "alias": false,
       "semantic": false,
-      "hybrid": true
+      "hybrid": false
     },
     {
       "name": "SQL",
@@ -109,9 +109,9 @@
       "text": "Wrote marketing copy for a company selling SQL training.",
       "label": 0,
       "keyword": true,
-      "alias": true,
+      "alias": false,
       "semantic": false,
-      "hybrid": true
+      "hybrid": false
     },
     {
       "name": "Java",
@@ -192,16 +192,16 @@
       "keyword": false,
       "alias": false,
       "semantic": false,
-      "hybrid": false
+      "hybrid": true
     },
     {
       "name": "Machine learning",
       "text": "Handled invoice processing for the ML research group.",
       "label": 0,
       "keyword": false,
-      "alias": true,
+      "alias": false,
       "semantic": false,
-      "hybrid": true
+      "hybrid": false
     },
     {
       "name": "Data visualization",
@@ -210,7 +210,7 @@
       "keyword": false,
       "alias": false,
       "semantic": false,
-      "hybrid": false
+      "hybrid": true
     },
     {
       "name": "Data analysis",
@@ -235,18 +235,18 @@
       "text": "I attended a Docker sales event as a photographer.",
       "label": 0,
       "keyword": true,
-      "alias": true,
+      "alias": false,
       "semantic": true,
-      "hybrid": true
+      "hybrid": false
     },
     {
       "name": "Python",
       "text": "Reserved a room for Python interviews.",
       "label": 0,
       "keyword": true,
-      "alias": true,
+      "alias": false,
       "semantic": true,
-      "hybrid": true
+      "hybrid": false
     },
     {
       "name": "Java",

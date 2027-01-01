@@ -2,6 +2,12 @@
 
 [Try the career simulator](https://resume-gap-mapper.vercel.app/?demo=1&hub=paths) · [Practice an interview](https://resume-gap-mapper.vercel.app/?demo=1&hub=interview) · [Explore market history](https://resume-gap-mapper.vercel.app/?hub=market) · [Core API specification](docs/openapi.yaml)
 
+## Product feedback
+
+[Share feedback](https://resume-gap-mapper.vercel.app/?feedback=1) or choose **Rate this analysis** beside Skill evidence. Guests can rate a feature, flag a missed or incorrect skill and leave a short private comment. A receipt permits withdrawal on the confirmation screen. Feedback never changes the matcher automatically.
+
+The verified owner can open **Account → Feedback inbox** to review overall ratings and the latest 100 responses. Set FEEDBACK_OWNER_EMAIL privately or use the verified GMAIL_USER address. Run `npm run feedback` for aggregate counts or `npm run feedback -- --comments` in a private terminal with database access. Never commit feedback exports.
+
 ## A one-minute demo
 
 1. Open the sample report and expand the weighted score to inspect individual requirements. Try a job requiring **Go or Rust**. Either language fills that slot. Explicit duration checks require a stated number of years in the same evidence passage. Alternatives and experience dates in complex prose can still require manual correction.
@@ -94,7 +100,7 @@ In **Compare roles**, use **Find another job** or add descriptions from text and
 
 ## Technical decisions
 
-- **Matching.** The 172-skill alias catalog supplies deterministic matches. The optional [quantized MiniLM model](https://huggingface.co/Xenova/all-MiniLM-L6-v2) runs in the browser via Transformers.js and ONNX Runtime. It mean-pools normalized embeddings, compares up to 48 passages of 240 characters each and surfaces cosine scores of at least 0.32. Related tools and semantic hints require confirmation. The model download is about 23 MB plus the runtime.
+- **Matching.** The 172-skill alias catalog supplies deterministic matches. The optional [quantized MiniLM model](https://huggingface.co/Xenova/all-MiniLM-L6-v2) runs in the browser via Transformers.js and ONNX Runtime. It mean-pools normalized embeddings, compares up to 48 passages of 240 characters each and uses a default cosine threshold of 0.32. For five skills a concrete action plus a related technical cue can qualify a score of at least 0.18 for review. Related tools and semantic hints require confirmation. The model download is about 23 MB plus the runtime.
 - **GitHub.** The browser requests one selected public repository tree and samples up to three manifests and three JS/TS files. Babel parses import declarations without executing code. Links point to the inspected commit. The user may encounter GitHub's public API rate limit. No private repository access is requested.
 - **Optimization.** A greedy algorithm chooses the largest incremental increase in summed normalized coverage, capping each role at 90%. It stops at the skill budget or zero marginal gain. It is a heuristic, with no claim of globally optimal results. The projection is independent of actual matches.
 - **Practice.** The interactive prerequisite tree and scheduler use the same graph. Two-question checks adjust next-plan hours by 1.5×, 1× or 0.5×. When a skill-specific quiz is unavailable, the UI labels a broader track check. Semantic interview feedback suggests follow-ups based on topic coverage, without grading factual correctness.
@@ -103,18 +109,15 @@ In **Compare roles**, use **Find another job** or add descriptions from text and
 
 ### Skill review experiment
 
-Run `npm run benchmark` and `npm run benchmark -- --reserve` after building. Each case asks whether a phrase warrants human review for one skill. The evaluator measures candidate retrieval, not hiring suitability, proof of competence, or general model accuracy.
+Measure whether an excerpt warrants human review for one skill with `npm run benchmark`, `npm run benchmark -- --reserve` and `npm run benchmark -- --challenge`. Each run compares keyword, alias, embedding-only and hybrid retrieval. The table reports the hybrid results.
 
-| Method | Precision | Recall | F1 on 240 development cases | F1 on 24 separate challenge cases |
+| Synthetic set | Previous F1 | Current F1 | False positives | Misses |
 |---|---:|---:|---:|---:|
-| Substring | 50.8% | 58.9% | 0.545 | 0.261 |
-| Alias and evidence rules | 100% | 57.1% | 0.727 | 0.300 |
-| MiniLM only | 58.2% | 95.5% | 0.723 | 0.692 |
-| Hybrid review | 83.2% | 97.3% | 0.897 | 0.714 |
+| 240 templated development cases | [0.897](docs/benchmark-before.json) | [1.000](docs/benchmark.json) | 22 → 0 | 3 → 0 |
+| 24 development challenges | [0.714](docs/reserve-before.json) | [0.960](docs/reserve.json) | 6 → 1 | 2 → 0 |
+| 48 additional cases | [0.767](docs/challenge-before.json) | [0.958](docs/challenge.json) | 13 → 1 | 1 → 1 |
 
-The first two metric columns use the development set. All examples are synthetic. The 240 cases repeat 15 patterns across 16 skills. After inspecting the [initial run](docs/benchmark-first.json), filtering references to colleagues and recruitment reduced hybrid false positives from 54 to 22 on those patterns. The [updated run](docs/benchmark.json) measured 6.9 ms median and 9.7 ms p95 per combined evaluation loop with a loaded model on one machine, and 104 MB process RSS change. These timings exclude browser startup and model download.
-
-The [separate challenge run](docs/reserve.json) produced 10 true positives, 6 false positives and 2 misses. Incidental references and paraphrases remain difficult. Keep recommendations reviewable. These examples were authored for this project and have no independent human adjudication. The technical feedback tests cover specific misconceptions and execution cases only.
+The first two sets informed changes to the rules. The 48 additional cases were written for this release before revising the matcher. They share themes with development data and are not independently labeled. Perfect results on repeated templates do not imply perfect accuracy. On the additional set, hybrid retrieval found 23 of 24 positives and suggested one of 24 negatives. These measurements do not evaluate hiring outcomes or generative interview advice. The MiniLM weights are unchanged.
 
 ### Earlier development checks
 

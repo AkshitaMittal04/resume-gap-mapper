@@ -1,3 +1,4 @@
+import { migrateFeedback } from "../cloud/feedback.mjs";
 import { marketSchema } from "../cloud/market.mjs";
 import { schema } from "../cloud/career.mjs";
 import { getMigrations } from "better-auth/db/migration";
@@ -14,6 +15,7 @@ try {
   );
   await db.query(schema);
   await db.query(marketSchema);
+  await migrateFeedback(db);
   console.log(
     "Verified tables:",
     (

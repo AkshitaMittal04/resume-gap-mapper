@@ -8,9 +8,12 @@
   ],
   "crons": [{ "path": "/api/collect", "schedule": "0 4 * * *" }],
   "functions": {
-    "api/collect.js": { "includeFiles": "src/engine.ts", "maxDuration": 120 },
-    "api/history.js": { "includeFiles": "src/engine.ts" },
-    "api/plan.js": { "includeFiles": "src/engine.ts" }
+    "api/collect.js": {
+      "includeFiles": "src/{engine,relevance}.ts",
+      "maxDuration": 120
+    },
+    "api/history.js": { "includeFiles": "src/{engine,relevance}.ts" },
+    "api/plan.js": { "includeFiles": "src/{engine,relevance}.ts" }
   },
   "buildCommand": "npm run build",
   "outputDirectory": "dist"

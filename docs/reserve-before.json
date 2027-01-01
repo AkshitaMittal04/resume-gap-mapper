@@ -1,0 +1,270 @@
+{
+  "summary": {
+    "count": 24,
+    "p50ms": 7.733499999999935,
+    "p95ms": 124.29920000000004,
+    "rssDeltaMB": 87.867392,
+    "keyword": {
+      "tp": 3,
+      "fp": 8,
+      "fn": 9,
+      "tn": 4,
+      "precision": 0.2727272727272727,
+      "recall": 0.25,
+      "f1": 0.2608695652173913,
+      "falsePositiveRate": 0.6666666666666666,
+      "falseNegativeRate": 0.75
+    },
+    "alias": {
+      "tp": 3,
+      "fp": 5,
+      "fn": 9,
+      "tn": 7,
+      "precision": 0.375,
+      "recall": 0.25,
+      "f1": 0.3,
+      "falsePositiveRate": 0.4166666666666667,
+      "falseNegativeRate": 0.75
+    },
+    "semantic": {
+      "tp": 9,
+      "fp": 5,
+      "fn": 3,
+      "tn": 7,
+      "precision": 0.6428571428571429,
+      "recall": 0.75,
+      "f1": 0.6923076923076923,
+      "falsePositiveRate": 0.4166666666666667,
+      "falseNegativeRate": 0.25
+    },
+    "hybrid": {
+      "tp": 10,
+      "fp": 6,
+      "fn": 2,
+      "tn": 6,
+      "precision": 0.625,
+      "recall": 0.8333333333333334,
+      "f1": 0.7142857142857143,
+      "falsePositiveRate": 0.5,
+      "falseNegativeRate": 0.16666666666666666
+    }
+  },
+  "rows": [
+    {
+      "name": "Python",
+      "text": "The report generator was implemented in Python and runs nightly.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": false,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "My mentor containerized a service while I owned the release notes.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Java",
+      "text": "Converted a Kotlin worker into a Java service.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "Investigated a rendering bug in our JSX component tree.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "Tracked tickets for the React team without touching code.",
+      "label": 0,
+      "keyword": true,
+      "alias": true,
+      "semantic": false,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "Optimized a PostgreSQL query with nested joins and a window function.",
+      "label": 1,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "Wrote marketing copy for a company selling SQL training.",
+      "label": 0,
+      "keyword": true,
+      "alias": true,
+      "semantic": false,
+      "hybrid": true
+    },
+    {
+      "name": "Java",
+      "text": "Never used Java outside lecture examples.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Restored a failed deployment by rolling back a Helm release.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Communication",
+      "text": "Walked clients through the reasons for a product delay.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Collaboration",
+      "text": "Drafted a solo proposal for a team building event.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Leadership",
+      "text": "Paired new hires with mentors and supervised onboarding.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "AWS",
+      "text": "Amazon was a customer of the store where I worked.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "AWS",
+      "text": "Moved image processing to Amazon Web Services.",
+      "label": 1,
+      "keyword": false,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Unit testing",
+      "text": "I intend to learn unit testing after exams.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "REST APIs",
+      "text": "Maintained a catalog of HTTP resources and built DELETE handlers.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "Handled invoice processing for the ML research group.",
+      "label": 0,
+      "keyword": false,
+      "alias": true,
+      "semantic": false,
+      "hybrid": true
+    },
+    {
+      "name": "Data visualization",
+      "text": "Used Power BI to communicate seasonal sales patterns.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Data analysis",
+      "text": "I have no background in data analysis.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "CI/CD",
+      "text": "Implemented a GitHub Actions release workflow.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "I attended a Docker sales event as a photographer.",
+      "label": 0,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "Reserved a room for Python interviews.",
+      "label": 0,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Java",
+      "text": "JavaScript was my only language.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Unit testing",
+      "text": "Verified parser behavior with isolated test cases.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "summary": {
+    "count": 48,
+    "p50ms": 8.482799999999997,
+    "p95ms": 11.937000000000012,
+    "rssDeltaMB": 91.004928,
+    "keyword": {
+      "tp": 11,
+      "fp": 19,
+      "fn": 13,
+      "tn": 5,
+      "precision": 0.36666666666666664,
+      "recall": 0.4583333333333333,
+      "f1": 0.4074074074074074,
+      "falsePositiveRate": 0.7916666666666666,
+      "falseNegativeRate": 0.5416666666666666
+    },
+    "alias": {
+      "tp": 12,
+      "fp": 1,
+      "fn": 12,
+      "tn": 23,
+      "precision": 0.9230769230769231,
+      "recall": 0.5,
+      "f1": 0.6486486486486487,
+      "falsePositiveRate": 0.041666666666666664,
+      "falseNegativeRate": 0.5
+    },
+    "semantic": {
+      "tp": 23,
+      "fp": 14,
+      "fn": 1,
+      "tn": 10,
+      "precision": 0.6216216216216216,
+      "recall": 0.9583333333333334,
+      "f1": 0.7540983606557377,
+      "falsePositiveRate": 0.5833333333333334,
+      "falseNegativeRate": 0.041666666666666664
+    },
+    "hybrid": {
+      "tp": 23,
+      "fp": 1,
+      "fn": 1,
+      "tn": 23,
+      "precision": 0.9583333333333334,
+      "recall": 0.9583333333333334,
+      "f1": 0.9583333333333334,
+      "falsePositiveRate": 0.041666666666666664,
+      "falseNegativeRate": 0.041666666666666664
+    }
+  },
+  "rows": [
+    {
+      "name": "SQL",
+      "text": "Prepared monthly revenue reports with SQL.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "Built a reporting query combining three tables via joins.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "SQL",
+      "text": "Recruited a SQL specialist for finance.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "SQL",
+      "text": "Sent invoices to the database consulting department.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Python",
+      "text": "Built a small Flask application to collect tasks.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "Maintained Python scripts for inventory reconciliation.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Python",
+      "text": "Ordered snacks for the Python meetup.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Python",
+      "text": "My supervisor built the Python export service.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "React",
+      "text": "Implemented a React dashboard using hooks.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "Created reusable components with JSX and useState.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "React",
+      "text": "Proofread a job advert for a React engineer.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "React",
+      "text": "Adapted quickly when asked to react to customer complaints.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Docker",
+      "text": "Used Docker to package a payment worker.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "Built a container image using a multistage Dockerfile.",
+      "label": 1,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Docker",
+      "text": "Coordinated transport for attendees of a Docker workshop.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Docker",
+      "text": "I want to study Docker in the future.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Java",
+      "text": "Diagnosed a JVM memory leak with heap dumps.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Java",
+      "text": "Maintained Java code for a payments gateway.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Java",
+      "text": "Served coffee at a Java programming retreat.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Java",
+      "text": "Built JavaScript games.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Unit testing",
+      "text": "Isolated service dependencies with mocks and wrote assertions.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Unit testing",
+      "text": "Added unit tests for boundary conditions.",
+      "label": 1,
+      "keyword": false,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Unit testing",
+      "text": "Purchased licences for a unit testing workshop.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Unit testing",
+      "text": "Manually inspected refurbished electronics.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "REST APIs",
+      "text": "Created a REST API for scheduling appointments.",
+      "label": 1,
+      "keyword": false,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "REST APIs",
+      "text": "Implemented HTTP GET and PATCH endpoints returning JSON.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "REST APIs",
+      "text": "Sold a course about REST APIs.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "REST APIs",
+      "text": "Handled office supplies for a web services team.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "AWS",
+      "text": "Moved workloads to AWS Lambda.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "AWS",
+      "text": "Provisioned EC2 instances and S3 buckets.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "AWS",
+      "text": "Scheduled interviews with AWS consultants.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "AWS",
+      "text": "I have not used AWS in production.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Managed Kubernetes workloads in production.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Configured Helm charts and pod health checks.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Kubernetes",
+      "text": "Booked a meeting room for a Kubernetes course.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Kubernetes",
+      "text": "My colleague deployed the Kubernetes cluster.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Data analysis",
+      "text": "Conducted data analysis for a research team.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data analysis",
+      "text": "Analyzed monthly customer retention by region.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data analysis",
+      "text": "Prepared lunch for the data analysis team.",
+      "label": 0,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Data analysis",
+      "text": "I hope to learn data analysis.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "Trained a model to classify medical invoices.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "Studied machine learning at university.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "Machine learning",
+      "text": "Wrote promotional emails for a machine learning bootcamp.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": true,
+      "hybrid": false
+    },
+    {
+      "name": "Machine learning",
+      "text": "Never used ML models.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "CI/CD",
+      "text": "Configured CI/CD on a monorepo.",
+      "label": 1,
+      "keyword": true,
+      "alias": true,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "CI/CD",
+      "text": "Automated build and release jobs with GitHub Actions.",
+      "label": 1,
+      "keyword": false,
+      "alias": false,
+      "semantic": true,
+      "hybrid": true
+    },
+    {
+      "name": "CI/CD",
+      "text": "Budgeted for a CI/CD training day.",
+      "label": 0,
+      "keyword": true,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    },
+    {
+      "name": "CI/CD",
+      "text": "Reading a release calendar to coordinate travel.",
+      "label": 0,
+      "keyword": false,
+      "alias": false,
+      "semantic": false,
+      "hybrid": false
+    }
+  ]
+}

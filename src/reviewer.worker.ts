@@ -57,11 +57,11 @@ self.onmessage = async ({ data }) => {
       messages[0].content =
         "You are a technical coach. Write a concise correction using the supplied facts, then give one example. No code blocks. Use at most three sentences.";
       messages[1].content =
-        "Incorrect claim: " +
+        "Claim to verify: " +
         JSON.stringify(data.claim) +
         "\nCorrect facts: " +
         data.reference +
-        "\nExplain why the claim is incorrect in simple terms.";
+        "\nCompare the claim to these facts. Explain any contradiction in simple terms.";
     }
     await model(messages, {
       max_new_tokens: 135,

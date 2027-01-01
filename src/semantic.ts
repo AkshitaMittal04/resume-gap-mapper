@@ -1,3 +1,4 @@
+import { deservesReview } from "./relevance";
 import { env, pipeline } from "@huggingface/transformers";
 import { evidencePassages, excludedSkills } from "./engine.ts";
 import { concepts } from "./insights";
@@ -57,7 +58,10 @@ export async function nearest(
       const values = lines.map((_, j) =>
         vectors[j].reduce((sum, x, k) => sum + x * vector[k], 0),
       );
-      const similarity = Math.max(...values);
+      const viable = values.filter(
+        (value, j) => custom || deservesReview(name, lines[j], value),
+      );
+      const similarity = Math.max(...(viable.length ? viable : values));
       return { name, text: lines[values.indexOf(similarity)], similarity };
     })
     .sort((a, b) => b.similarity - a.similarity);

@@ -38,6 +38,9 @@ app.use(
   rateLimit({ limit: 120, windowMs: 60000 }),
   express.json({ limit: "64kb" }),
 );
+app.all("/api/feedback", async (req, res) =>
+  (await import("./api/feedback.js")).default(req, res),
+);
 app.get("/api/jobs", jobs);
 app.get(["/api/history", "/api/collect"], async (req, res) => {
   if (!process.env.DATABASE_URL) return res.json({ days: [] });

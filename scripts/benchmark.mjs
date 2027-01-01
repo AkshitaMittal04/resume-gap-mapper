@@ -1,3 +1,4 @@
+import { deservesReview } from "../src/relevance.ts";
 import { analyze, evidencePassages, excludedSkills } from "../src/engine.ts";
 import { concepts } from "../src/insights.ts";
 import { env, pipeline } from "@huggingface/transformers";
@@ -127,10 +128,14 @@ for (const [name, a, b, c] of examples) {
   ])
     for (const text of list) rows.push({ name, text, label });
 }
-if (process.argv.includes("--reserve")) {
+const challenge = process.argv.includes("--challenge");
+if (challenge || process.argv.includes("--reserve")) {
   rows.length = 0;
   for (const [name, text, label] of JSON.parse(
-    readFileSync("test/reserve.json", "utf8"),
+    readFileSync(
+      challenge ? "test/challenge.json" : "test/reserve.json",
+      "utf8",
+    ),
   ))
     rows.push({ name, text, label });
 }
@@ -158,7 +163,11 @@ for (const r of rows) {
   const query = vs.pop();
   const sim = (v) => v.reduce((a, x, i) => a + x * query[i], 0);
   r.semantic = sim(vs.shift()) >= 0.32;
-  r.hybrid = r.alias || Boolean(eligible && vs.some((v) => sim(v) >= 0.32));
+  r.hybrid =
+    r.alias ||
+    Boolean(
+      eligible && vs.some((v, i) => deservesReview(name, passages[i], sim(v))),
+    );
   costs.push(performance.now() - start);
 }
 function measure(field) {
@@ -192,9 +201,11 @@ const summary = {
 };
 console.log(JSON.stringify(summary));
 writeFileSync(
-  process.argv.includes("--reserve")
-    ? "docs/reserve.json"
-    : "docs/benchmark.json",
+  challenge
+    ? "docs/challenge.json"
+    : process.argv.includes("--reserve")
+      ? "docs/reserve.json"
+      : "docs/benchmark.json",
   JSON.stringify({ summary, rows }, null, 2) + "\n",
 );
 await model.dispose();

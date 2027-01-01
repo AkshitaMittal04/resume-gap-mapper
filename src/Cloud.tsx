@@ -1,3 +1,4 @@
+import { FeedbackInbox } from "./Feedback";
 import { AuthPanel } from "./AuthPanel";
 import { useState, useEffect } from "react";
 import type { Report } from "./main";
@@ -44,6 +45,7 @@ function clean(r: Report) {
   };
 }
 type Account = {
+  feedbackOwner?: boolean;
   localOnly?: boolean;
   user: string | null;
   reports?: Report[];
@@ -151,6 +153,7 @@ export function Cloud({
               Sync current report
             </button>
           )}
+          {state.feedbackOwner && <FeedbackInbox key={state.user} />}
           <h3>Recent snapshots</h3>
           {!state.reports?.length && <p>No cloud reports yet.</p>}
           {state.reports?.map((r) => (

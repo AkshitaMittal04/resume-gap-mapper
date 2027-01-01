@@ -1,3 +1,4 @@
+import { incidental } from "./relevance.ts";
 // Each row defines a practice track. Aliases share one canonical skill.
 const tracks = [
   [
@@ -164,11 +165,12 @@ export function evidencePassages(text: string) {
         )
           continue;
         if (
-          /^(?:(?:my|our|the) (?:colleague|manager|teammate|mentor|supervisor|coworker|friend) (?:used|wrote|built|designed|developed|maintained)|(?:i (?:was )?)?(?:recruiting|recruited|hiring|hired|interviewed) .*(?:developers?|engineers?|candidates?|specialists?))\b/i.test(
+          /^(?:(?:my|our|the) (?:colleague|manager|teammate|mentor|supervisor|coworker|friend) (?:used|wrote|built|designed|developed|maintained|deployed|implemented|shipped|created)|(?:i (?:was )?)?(?:recruiting|recruited|hiring|hired|interviewed) .*(?:developers?|engineers?|candidates?|specialists?))\b/i.test(
             claim,
           )
         )
           continue;
+        if (incidental(claim)) continue;
         const own = claim
           .replace(
             /\b(?:team of |(?:work(?:ed|ing)?|collaborat(?:ed|ing)|partnered) (?:with|alongside) (?:a |the )?)(?:[\w.+#-]+ ){1,5}(?:developers?|engineers?|specialists?|team)\b/gi,

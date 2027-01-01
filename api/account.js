@@ -1,3 +1,4 @@
+import { inbox, isOwner } from "../cloud/feedback.mjs";
 import { career } from "../cloud/career.mjs";
 import { createMailCheck } from "../cloud/mail.mjs";
 import { betterAuth } from "better-auth";
@@ -188,6 +189,11 @@ export function makeHandler(
         return res.end(await reply.text());
       }
       const session = await auth.api.getSession({ headers });
+      if (op === "feedback-inbox") {
+        if (req.method !== "GET" || !isOwner(session?.user))
+          return send(403, { message: "Owner access required." });
+        return send(200, await inbox(db));
+      }
       if (op === "career") {
         if (!session)
           return req.method === "GET"
@@ -234,6 +240,7 @@ export function makeHandler(
       return send(200, {
         user: session.user.email,
         verified: session.user.emailVerified,
+        feedbackOwner: isOwner(session.user),
         mailEnabled,
         reports: rows.map((r) => r.body),
       });

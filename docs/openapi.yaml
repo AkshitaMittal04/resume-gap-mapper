@@ -5,6 +5,39 @@ info:
 servers:
   - url: https://resume-gap-mapper.vercel.app
 paths:
+  /api/feedback:
+    post:
+      summary: Submit private feedback from the same origin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [receipt, rating, area, topic, comment]
+              properties:
+                receipt: {type: string, format: uuid}
+                rating: {type: integer, minimum: 1, maximum: 5}
+                area: {type: string}
+                topic: {type: string}
+                comment: {type: string, maxLength: 600}
+      responses:
+        '200': {description: Saved or already submitted}
+        '429': {description: Daily limit reached}
+    delete:
+      summary: Withdraw a submission using its original private receipt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [receipt]
+              properties:
+                receipt: {type: string, format: uuid}
+      responses:
+        '200': {description: Removed or already absent}
   /api/jobs:
     get:
       summary: List jobs on an allowlisted board or read one public description
@@ -61,9 +94,9 @@ paths:
         '400': {description: Invalid input or duplicate skills}
   /api/account:
     parameters:
-      - {name: op, in: query, required: true, schema: {type: string, enum: [career]}}
+      - {name: op, in: query, required: true, schema: {type: string, enum: [career, feedback-inbox]}}
     get:
-      summary: Read current career workspace or guest status
+      summary: Read workspace, guest status or verified owner feedback inbox
       responses:
         '200': {description: Workspace with owner and version or null guest user}
     post:

@@ -1,3 +1,4 @@
+import { deservesReview } from "./relevance";
 import { useState } from "react";
 import { related, improve } from "./insights";
 import type { Skill } from "./engine";
@@ -65,9 +66,13 @@ export function Signals({
                 try {
                   const { nearest } = await import("./semantic");
                   const result = await nearest(cv, gaps, notify);
-                  set(result.filter((x) => x.similarity >= 0.32));
+                  set(
+                    result.filter((x) =>
+                      deservesReview(x.name, x.text, x.similarity),
+                    ),
+                  );
                   notify(
-                    "Compared up to 48 resume passages using MiniLM. We filter out plans and disclaimers before matching. Review suggestions with similarity ≥ 0.32 before confirming a skill.",
+                    "Compared up to 48 resume passages using MiniLM. We filter plans, disclaimers and incidental mentions. Below 0.32, suggestions also need a relevant action and a skill-specific cue. Check each excerpt before confirming.",
                   );
                 } catch (e) {
                   console.error(e);
